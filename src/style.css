@@ -13,7 +13,7 @@
   --glow: rgba(255, 183, 3, 0.4);
   --cell: 56px;
   --radius: 18px;
-  --tile-size: 48px;
+  --tile-size: clamp(20px, 5vw, 48px);
   font-family: "Trebuchet MS", "Lucida Sans", "Gill Sans", sans-serif;
 }
 
@@ -121,6 +121,7 @@ h1 {
 	grid-template-columns: 44px auto 44px;
 	align-items: start;
 	gap: 12px;
+	overflow-x: auto;
 }
 
 .grid {
@@ -132,6 +133,7 @@ h1 {
 .sprite-grid {
   display: grid;
   gap: 0;
+  place-content: center;
 }
 
 .sprite-cell {
@@ -179,9 +181,24 @@ h1 {
 
 .row-controls button {
   min-width: 36px;
-  padding: 8px 0;
+  padding: 0;
   font-size: 0.9rem;
   height: var(--tile-size);
+}
+
+@media (max-width: 720px) {
+  .board-wrap {
+    padding: 0;
+	border: 0;
+	overflow: visible;
+    grid-template-columns: 36px auto 36px;
+    gap: 8px;
+  }
+
+  .row-controls button {
+    min-width: 28px;
+    font-size: 0.5rem;
+  }
 }
 
 .exit-sprites {
@@ -355,8 +372,9 @@ button {
 	background: rgba(255, 255, 255, 0.08);
 	color: var(--foam);
 	border: 1px solid rgba(255, 255, 255, 0.12);
-	border-radius: 10px;
-	padding: 10px 12px;
+	/* border-radius: 10px; */
+	padding: 12px;
+	aspect-ratio: 1;
 	cursor: pointer;
 	transition:
 		transform 0.2s ease,
@@ -371,6 +389,10 @@ button:hover:enabled {
 button:disabled {
 	opacity: 0.4;
 	cursor: not-allowed;
+}
+
+.controls button {
+	aspect-ratio: inherit;
 }
 
 .turn {
@@ -439,5 +461,11 @@ button:disabled {
 
 	.scene {
 		padding: 24px 16px 32px;
+	}
+
+	.row-controls {
+		display: grid;
+		gap: 0;
+		grid-auto-rows: calc(var(--tile-size) + 6px);
 	}
 }
