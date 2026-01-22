@@ -1,5 +1,6 @@
 import "./style.css";
 import {
+	convertSpriteGridToLevel,
 	RAW_LEVELS,
 	SPRITE_BG,
 	SPRITE_BLOCK_2_DOWN,
@@ -9,7 +10,6 @@ import {
 	SPRITE_PLAYER_DOWN,
 	SPRITE_PLAYER_UP,
 	SPRITE_VOID,
-	convertSpriteGridToLevel,
 } from "./sprite-map";
 
 const rawLevel = RAW_LEVELS[1];
@@ -18,15 +18,38 @@ let gridState = rawLevel.grid.map((row) => [...row]);
 let gameWon = false;
 
 const gridEl = document.getElementById("grid") as HTMLDivElement | null;
-const leftControls = document.getElementById("row-controls-left") as HTMLDivElement | null;
-const rightControls = document.getElementById("row-controls-right") as HTMLDivElement | null;
-const playerUpBtn = document.getElementById("player-up") as HTMLButtonElement | null;
-const playerDownBtn = document.getElementById("player-down") as HTMLButtonElement | null;
-const statusEl = document.getElementById("status") as HTMLParagraphElement | null;
-const victoryModal = document.getElementById("victory-modal") as HTMLDivElement | null;
-const victoryReset = document.getElementById("victory-reset") as HTMLButtonElement | null;
+const leftControls = document.getElementById(
+	"row-controls-left",
+) as HTMLDivElement | null;
+const rightControls = document.getElementById(
+	"row-controls-right",
+) as HTMLDivElement | null;
+const playerUpBtn = document.getElementById(
+	"player-up",
+) as HTMLButtonElement | null;
+const playerDownBtn = document.getElementById(
+	"player-down",
+) as HTMLButtonElement | null;
+const statusEl = document.getElementById(
+	"status",
+) as HTMLParagraphElement | null;
+const victoryModal = document.getElementById(
+	"victory-modal",
+) as HTMLDivElement | null;
+const victoryReset = document.getElementById(
+	"victory-reset",
+) as HTMLButtonElement | null;
 
-if (!gridEl || !leftControls || !rightControls || !playerUpBtn || !playerDownBtn || !statusEl || !victoryModal || !victoryReset) {
+if (
+	!gridEl ||
+	!leftControls ||
+	!rightControls ||
+	!playerUpBtn ||
+	!playerDownBtn ||
+	!statusEl ||
+	!victoryModal ||
+	!victoryReset
+) {
 	throw new Error("Missing required DOM elements.");
 }
 
@@ -42,7 +65,8 @@ const isVoid = (spriteId: number) => spriteId === SPRITE_VOID;
 
 const isEmpty = (spriteId: number) => spriteId === -1 || spriteId === SPRITE_BG;
 
-const isPassable = (spriteId: number) => isEmpty(spriteId) || isExitSprite(spriteId);
+const isPassable = (spriteId: number) =>
+	isEmpty(spriteId) || isExitSprite(spriteId);
 
 const makeSpriteCell = (spriteId: number) => {
 	const cell = document.createElement("div");
@@ -84,9 +108,18 @@ const findPlayerTop = () => {
 			const sprite = gridState[row][col];
 			if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
 				const expected =
-					sprite === SPRITE_PLAYER_UP[0] ? SPRITE_PLAYER_UP[1] : SPRITE_PLAYER_DOWN[1];
-				if (row + 1 < gridState.length && gridState[row + 1][col] === expected) {
-					return { row, col, dir: sprite === SPRITE_PLAYER_UP[0] ? "up" : "down" } as const;
+					sprite === SPRITE_PLAYER_UP[0]
+						? SPRITE_PLAYER_UP[1]
+						: SPRITE_PLAYER_DOWN[1];
+				if (
+					row + 1 < gridState.length &&
+					gridState[row + 1][col] === expected
+				) {
+					return {
+						row,
+						col,
+						dir: sprite === SPRITE_PLAYER_UP[0] ? "up" : "down",
+					} as const;
 				}
 			}
 		}
@@ -107,7 +140,9 @@ const renderGrid = () => {
 };
 
 const rowHasFixedCells = (rowIndex: number) =>
-	gridState[rowIndex].some((spriteId) => isVoid(spriteId) || isExitSprite(spriteId));
+	gridState[rowIndex].some(
+		(spriteId) => isVoid(spriteId) || isExitSprite(spriteId),
+	);
 
 const getLinkedRows = (rowIndex: number) => {
 	const linked = new Set<number>([rowIndex]);

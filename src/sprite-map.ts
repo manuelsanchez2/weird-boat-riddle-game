@@ -114,16 +114,116 @@ export const RAW_LEVELS: Record<number, RawLevel> = {
 		height: 10,
 		exit: { col: 4, dir: "down" },
 		grid: [
-			[-1, SPRITE_TRIANGLE[0], SPRITE_PLAYER_DOWN[0], SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1],
-			[-1, -1, SPRITE_PLAYER_DOWN[1], SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_CIRCLE[0], -1],
-			[SPRITE_TRIANGLE[1], -1, SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, -1],
-			[SPRITE_TRIANGLE[2], -1, SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, -1],
-			[SPRITE_TRIANGLE[3], -1, SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, -1],
-			[SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_CIRCLE[2], -1, -1],
-			[SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, SPRITE_TRIANGLE[2], -1, -1],
-			[-1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2]],
-			[SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_EXIT_DOWN[0], SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID],
-			[SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_EXIT_DOWN[1], SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID],
+			[
+				-1,
+				SPRITE_TRIANGLE[0],
+				SPRITE_PLAYER_DOWN[0],
+				SPRITE_FULL_1,
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+			],
+			[
+				-1,
+				-1,
+				SPRITE_PLAYER_DOWN[1],
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+				SPRITE_CIRCLE[0],
+				-1,
+			],
+			[
+				SPRITE_TRIANGLE[1],
+				-1,
+				SPRITE_FULL_2[0],
+				SPRITE_FULL_2[1],
+				-1,
+				SPRITE_FULL_2[0],
+				SPRITE_FULL_2[1],
+				-1,
+				-1,
+			],
+			[
+				SPRITE_TRIANGLE[2],
+				-1,
+				SPRITE_FULL_1,
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+				-1,
+			],
+			[
+				SPRITE_TRIANGLE[3],
+				-1,
+				SPRITE_FULL_1,
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+				-1,
+			],
+			[
+				SPRITE_FULL_1,
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+				SPRITE_CIRCLE[2],
+				-1,
+				-1,
+			],
+			[
+				SPRITE_FULL_2[0],
+				SPRITE_FULL_2[1],
+				-1,
+				SPRITE_FULL_2[0],
+				SPRITE_FULL_2[1],
+				-1,
+				SPRITE_TRIANGLE[2],
+				-1,
+				-1,
+			],
+			[
+				-1,
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+				-1,
+				SPRITE_FULL_3[0],
+				SPRITE_FULL_3[1],
+				SPRITE_FULL_3[2],
+			],
+			[
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_EXIT_DOWN[0],
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+			],
+			[
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_EXIT_DOWN[1],
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+				SPRITE_VOID,
+			],
 		],
 	},
 };
@@ -254,7 +354,10 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 				}
 			}
 
-			if (sprite === SPRITE_BLOCK_2_UP[0] || sprite === SPRITE_BLOCK_2_DOWN[0]) {
+			if (
+				sprite === SPRITE_BLOCK_2_UP[0] ||
+				sprite === SPRITE_BLOCK_2_DOWN[0]
+			) {
 				const nextRow = row + 1;
 				const expected =
 					sprite === SPRITE_BLOCK_2_UP[0]
@@ -347,7 +450,10 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 
 			if (sprite === SPRITE_FULL_2[0]) {
 				const nextCol = col + 1;
-				if (inBounds(row, nextCol) && raw.grid[row][nextCol] === SPRITE_FULL_2[1]) {
+				if (
+					inBounds(row, nextCol) &&
+					raw.grid[row][nextCol] === SPRITE_FULL_2[1]
+				) {
 					pieces.push({
 						kind: "tile",
 						id: "full2",
@@ -361,7 +467,10 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 					continue;
 				}
 				const nextRow = row + 1;
-				if (inBounds(nextRow, col) && raw.grid[nextRow][col] === SPRITE_FULL_2[1]) {
+				if (
+					inBounds(nextRow, col) &&
+					raw.grid[nextRow][col] === SPRITE_FULL_2[1]
+				) {
 					pieces.push({
 						kind: "tile",
 						id: "full2",

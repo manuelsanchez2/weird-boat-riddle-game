@@ -9,12 +9,12 @@
 	--side: #90e0ef;
 	--red: #ef476f;
 	--blue: #118ab2;
-  --panel: rgba(15, 23, 42, 0.7);
-  --glow: rgba(255, 183, 3, 0.4);
-  --cell: 56px;
-  --radius: 18px;
-  --tile-size: clamp(20px, 5vw, 48px);
-  font-family: "Trebuchet MS", "Lucida Sans", "Gill Sans", sans-serif;
+	--panel: rgba(15, 23, 42, 0.7);
+	--glow: rgba(255, 183, 3, 0.4);
+	--cell: 56px;
+	--radius: 18px;
+	--tile-size: clamp(20px, 5vw, 48px);
+	font-family: "Trebuchet MS", "Lucida Sans", "Gill Sans", sans-serif;
 }
 
 * {
@@ -34,35 +34,35 @@ body {
 }
 
 .modal {
-  position: fixed;
-  inset: 0;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(4, 10, 20, 0.75);
-  z-index: 10;
+	position: fixed;
+	inset: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	background: rgba(4, 10, 20, 0.75);
+	z-index: 10;
 }
 
 .modal.open {
-  display: flex;
+	display: flex;
 }
 
 .modal-card {
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: var(--radius);
-  padding: 28px 32px;
-  text-align: center;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+	background: rgba(15, 23, 42, 0.95);
+	border: 1px solid rgba(255, 255, 255, 0.12);
+	border-radius: var(--radius);
+	padding: 28px 32px;
+	text-align: center;
+	box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
 .modal-card h2 {
-  margin: 0 0 10px;
+	margin: 0 0 10px;
 }
 
 .modal-card p {
-  margin: 0 0 18px;
-  color: rgba(224, 251, 252, 0.75);
+	margin: 0 0 18px;
+	color: rgba(224, 251, 252, 0.75);
 }
 
 .scene {
@@ -125,94 +125,94 @@ h1 {
 }
 
 .grid {
-  display: grid;
-  gap: 4px;
-  position: relative;
+	display: grid;
+	gap: 4px;
+	position: relative;
 }
 
 .sprite-grid {
-  display: grid;
-  gap: 0;
-  place-content: center;
+	display: grid;
+	gap: 0;
+	place-content: center;
 }
 
 .sprite-cell {
-  width: var(--tile-size);
-  height: var(--tile-size);
-  background-image: url("/boat-game.png");
-  background-size: calc(var(--tile-size) * 7) calc(var(--tile-size) * 5);
-  background-position: calc(var(--sprite-x) * var(--tile-size) * -1)
-    calc(var(--sprite-y) * var(--tile-size) * -1);
-  image-rendering: pixelated;
-  border-radius: 0;
-  position: relative;
+	width: var(--tile-size);
+	height: var(--tile-size);
+	background-image: url("/boat-game.png");
+	background-size: calc(var(--tile-size) * 7) calc(var(--tile-size) * 5);
+	background-position: calc(var(--sprite-x) * var(--tile-size) * -1)
+		calc(var(--sprite-y) * var(--tile-size) * -1);
+	image-rendering: pixelated;
+	border-radius: 0;
+	position: relative;
 }
 
 .sprite-debug .sprite-cell::after {
-  content: attr(data-id);
-  position: absolute;
-  right: 4px;
-  bottom: 2px;
-  font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.75);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+	content: attr(data-id);
+	position: absolute;
+	right: 4px;
+	bottom: 2px;
+	font-size: 0.65rem;
+	color: rgba(255, 255, 255, 0.75);
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
 }
 
 .sprite-empty {
-  background-image: none;
-  background-color: rgba(15, 23, 42, 0.4);
-  border: 1px solid rgba(50, 74, 95, 0.4);
+	background-image: none;
+	background-color: rgba(15, 23, 42, 0.4);
+	border: 1px solid rgba(50, 74, 95, 0.4);
 }
 
 .sprite-void {
-  background-image: none;
-  background-color: transparent;
-  border: none;
+	background-image: none;
+	background-color: transparent;
+	border: none;
 }
 
 .row-spacer {
-  height: var(--tile-size);
+	height: var(--tile-size);
 }
 
 .row-controls {
-  display: grid;
-  grid-auto-rows: var(--tile-size);
+	display: grid;
+	grid-auto-rows: var(--tile-size);
 }
 
 .row-controls button {
-  min-width: 36px;
-  padding: 0;
-  font-size: 0.9rem;
-  height: var(--tile-size);
+	min-width: 36px;
+	padding: 0;
+	font-size: 0.9rem;
+	height: var(--tile-size);
 }
 
 @media (max-width: 720px) {
-  .board-wrap {
-    padding: 0;
-	border: 0;
-	overflow: visible;
-    grid-template-columns: 36px auto 36px;
-    gap: 8px;
-  }
+	.board-wrap {
+		padding: 0;
+		border: 0;
+		overflow: visible;
+		grid-template-columns: 36px auto 36px;
+		gap: 8px;
+	}
 
-  .row-controls button {
-    min-width: 28px;
-    font-size: 0.5rem;
-  }
+	.row-controls button {
+		min-width: 28px;
+		font-size: 0.5rem;
+	}
 }
 
 .exit-sprites {
-  position: absolute;
-  right: auto;
-  bottom: auto;
-  transform: none;
-  display: grid;
-  grid-auto-flow: row;
-  gap: 2px;
-  place-items: center;
-  padding: 0;
-  background: transparent;
-  border: none;
+	position: absolute;
+	right: auto;
+	bottom: auto;
+	transform: none;
+	display: grid;
+	grid-auto-flow: row;
+	gap: 2px;
+	place-items: center;
+	padding: 0;
+	background: transparent;
+	border: none;
 }
 
 .cell {

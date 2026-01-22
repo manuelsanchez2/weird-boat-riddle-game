@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stormy Seas — Level Editor</title>
+  </head>
+  <body class="editor-body">
+    <header class="editor-header">
+      <div>
+        <p class="eyebrow">Stormy Seas</p>
+        <h1>Level Editor</h1>
+        <p class="subhead">Paint tiles, place the player/exit, then export JSON.</p>
+      </div>
+      <div class="editor-actions">
+        <button id="new-level">New Grid</button>
+        <button id="export-json">Export JSON</button>
+        <button id="save-json">Save JSON</button>
+      </div>
+    </header>
+
+    <main class="editor-shell">
+      <section class="editor-panel">
+        <div class="panel-card">
+          <h2>Grid</h2>
+          <div class="field-row">
+            <label>Width</label>
+            <input id="grid-width" type="number" min="3" max="20" value="9" />
+          </div>
+          <div class="field-row">
+            <label>Height</label>
+            <input id="grid-height" type="number" min="3" max="20" value="10" />
+          </div>
+          <div class="field-row">
+            <label>Exit Dir</label>
+            <select id="exit-dir">
+              <option value="down">Down</option>
+              <option value="up">Up</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Axis</label>
+            <select id="axis">
+              <option value="h">Horizontal</option>
+              <option value="v">Vertical</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Player Dir</label>
+            <select id="player-dir">
+              <option value="down">Down</option>
+              <option value="up">Up</option>
+            </select>
+          </div>
+          <div class="field-row">
+            <label>Marker Variant</label>
+            <select id="marker-variant">
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2>Palette</h2>
+          <div id="palette" class="palette"></div>
+          <p class="hint">Left click to paint, right click to erase.</p>
+        </div>
+
+        <div class="panel-card">
+          <h2>Export</h2>
+          <textarea id="json-output" rows="10" spellcheck="false"></textarea>
+          <button id="copy-json">Copy JSON</button>
+          <button id="import-json">Import JSON</button>
+        </div>
+      </section>
+
+      <section class="editor-board">
+        <div id="editor-grid" class="sprite-grid"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/editor.ts"></script>
+  </body>
+</html>
