@@ -23,12 +23,7 @@
 
 body {
 	margin: 0;
-	background: radial-gradient(
-		circle at top,
-		#284b63 0%,
-		#0f172a 60%,
-		#0b132b 100%
-	);
+	background: radial-gradient(circle at top, #284b63 0%, #0f172a 60%, #0b132b 100%);
 	color: var(--foam);
 	min-height: 100vh;
 }
@@ -108,11 +103,7 @@ h1 {
 
 .board-wrap {
 	position: relative;
-	background: linear-gradient(
-		160deg,
-		rgba(15, 23, 42, 0.8),
-		rgba(13, 27, 42, 0.95)
-	);
+	background: linear-gradient(160deg, rgba(15, 23, 42, 0.8), rgba(13, 27, 42, 0.95));
 	padding: 24px;
 	border-radius: var(--radius);
 	border: 1px solid rgba(255, 255, 255, 0.08);
@@ -141,8 +132,8 @@ h1 {
 	height: var(--tile-size);
 	background-image: url("/boat-game.png");
 	background-size: calc(var(--tile-size) * 7) calc(var(--tile-size) * 5);
-	background-position: calc(var(--sprite-x) * var(--tile-size) * -1)
-		calc(var(--sprite-y) * var(--tile-size) * -1);
+	background-position: calc(var(--sprite-x) * -1 * var(--tile-size))
+		calc(var(--sprite-y) * -1 * var(--tile-size));
 	image-rendering: pixelated;
 	border-radius: 0;
 	position: relative;

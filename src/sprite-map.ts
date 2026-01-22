@@ -1,11 +1,11 @@
 export type SpriteId = number;
-export type Axis = "h" | "v";
-export type Direction = "up" | "down" | "left" | "right";
+export type Axis = 'h' | 'v';
+export type Direction = 'up' | 'down' | 'left' | 'right';
 
 export type Piece =
 	| {
-			kind: "player";
-			id: "player";
+			kind: 'player';
+			id: 'player';
 			row: number;
 			col: number;
 			dir: Direction;
@@ -13,7 +13,7 @@ export type Piece =
 			length: 2;
 	  }
 	| {
-			kind: "block";
+			kind: 'block';
 			id: string;
 			row: number;
 			col: number;
@@ -21,16 +21,16 @@ export type Piece =
 			length: 2;
 	  }
 	| {
-			kind: "tile";
-			id: "full1" | "full2" | "full3";
+			kind: 'tile';
+			id: 'full1' | 'full2' | 'full3';
 			row: number;
 			col: number;
 			axis: Axis;
 			length: 1 | 2 | 3;
 	  }
 	| {
-			kind: "marker";
-			id: "triangle" | "circle";
+			kind: 'marker';
+			id: 'triangle' | 'circle';
 			row: number;
 			col: number;
 			variant: 0 | 1 | 2 | 3;
@@ -39,14 +39,14 @@ export type Piece =
 export type Level = {
 	width: number;
 	height: number;
-	exit: { col: number; dir: "up" | "down" };
+	exit: { col: number; dir: 'up' | 'down' };
 	pieces: Piece[];
 };
 
 export type RawLevel = {
 	width: number;
 	height: number;
-	exit: { col: number; dir: "up" | "down" };
+	exit: { col: number; dir: 'up' | 'down' };
 	grid: SpriteId[][];
 };
 
@@ -112,7 +112,7 @@ export const RAW_LEVELS: Record<number, RawLevel> = {
 	1: {
 		width: 9,
 		height: 10,
-		exit: { col: 4, dir: "down" },
+		exit: { col: 4, dir: 'down' },
 		grid: [
 			[
 				-1,
@@ -233,15 +233,10 @@ export const buildSpriteGrid = (level: Level): SpriteId[][] => {
 		Array.from({ length: level.width }, () => -1),
 	);
 
-	const placeFrames = (
-		row: number,
-		col: number,
-		axis: Axis,
-		frames: SpriteId[],
-	) => {
+	const placeFrames = (row: number, col: number, axis: Axis, frames: SpriteId[]) => {
 		frames.forEach((frame, index) => {
-			const r = axis === "v" ? row + index : row;
-			const c = axis === "h" ? col + index : col;
+			const r = axis === 'v' ? row + index : row;
+			const c = axis === 'h' ? col + index : col;
 			if (r < 0 || r >= level.height || c < 0 || c >= level.width) {
 				return;
 			}
@@ -249,26 +244,26 @@ export const buildSpriteGrid = (level: Level): SpriteId[][] => {
 		});
 	};
 
-	level.pieces.forEach((piece) => {
-		if (piece.kind === "marker") {
+	level.pieces.forEach(piece => {
+		if (piece.kind === 'marker') {
 			const frame =
-				piece.id === "triangle"
+				piece.id === 'triangle'
 					? SPRITES.triangle[piece.variant]
 					: SPRITES.circle[piece.variant];
 			grid[piece.row][piece.col] = frame;
 			return;
 		}
-		if (piece.kind === "tile") {
+		if (piece.kind === 'tile') {
 			const frames = SPRITES.tiles[piece.id];
 			placeFrames(piece.row, piece.col, piece.axis, frames);
 			return;
 		}
-		if (piece.kind === "player") {
+		if (piece.kind === 'player') {
 			const frames = SPRITES.player[piece.dir];
 			placeFrames(piece.row, piece.col, piece.axis, frames);
 			return;
 		}
-		if (piece.kind === "block") {
+		if (piece.kind === 'block') {
 			const frames = SPRITES.block2[piece.axis];
 			placeFrames(piece.row, piece.col, piece.axis, frames);
 		}
@@ -278,7 +273,7 @@ export const buildSpriteGrid = (level: Level): SpriteId[][] => {
 };
 
 export const getExitSprites = (level: Level): SpriteId[] => {
-	return level.exit.dir === "down" ? SPRITES.exit.down : SPRITES.exit.up;
+	return level.exit.dir === 'down' ? SPRITES.exit.down : SPRITES.exit.up;
 };
 
 const triangleVariantBySprite = new Map<SpriteId, number>(
@@ -334,18 +329,17 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 			}
 
 			if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
-				const dir: Direction = sprite === SPRITE_PLAYER_UP[0] ? "up" : "down";
+				const dir: Direction = sprite === SPRITE_PLAYER_UP[0] ? 'up' : 'down';
 				const nextRow = row + 1;
-				const expected =
-					dir === "up" ? SPRITE_PLAYER_UP[1] : SPRITE_PLAYER_DOWN[1];
+				const expected = dir === 'up' ? SPRITE_PLAYER_UP[1] : SPRITE_PLAYER_DOWN[1];
 				if (inBounds(nextRow, col) && raw.grid[nextRow][col] === expected) {
 					pieces.push({
-						kind: "player",
-						id: "player",
+						kind: 'player',
+						id: 'player',
 						row,
 						col,
 						dir,
-						axis: "v",
+						axis: 'v',
 						length: 2,
 					});
 					markVisited(row, col);
@@ -354,22 +348,17 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 				}
 			}
 
-			if (
-				sprite === SPRITE_BLOCK_2_UP[0] ||
-				sprite === SPRITE_BLOCK_2_DOWN[0]
-			) {
+			if (sprite === SPRITE_BLOCK_2_UP[0] || sprite === SPRITE_BLOCK_2_DOWN[0]) {
 				const nextRow = row + 1;
 				const expected =
-					sprite === SPRITE_BLOCK_2_UP[0]
-						? SPRITE_BLOCK_2_UP[1]
-						: SPRITE_BLOCK_2_DOWN[1];
+					sprite === SPRITE_BLOCK_2_UP[0] ? SPRITE_BLOCK_2_UP[1] : SPRITE_BLOCK_2_DOWN[1];
 				if (inBounds(nextRow, col) && raw.grid[nextRow][col] === expected) {
 					pieces.push({
-						kind: "block",
-						id: "block2",
+						kind: 'block',
+						id: 'block2',
 						row,
 						col,
-						axis: "v",
+						axis: 'v',
 						length: 2,
 					});
 					markVisited(row, col);
@@ -381,8 +370,8 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 			const triangleVariant = triangleVariantBySprite.get(sprite);
 			if (triangleVariant !== undefined) {
 				pieces.push({
-					kind: "marker",
-					id: "triangle",
+					kind: 'marker',
+					id: 'triangle',
 					row,
 					col,
 					variant: triangleVariant as 0 | 1 | 2 | 3,
@@ -393,8 +382,8 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 			const circleVariant = circleVariantBySprite.get(sprite);
 			if (circleVariant !== undefined) {
 				pieces.push({
-					kind: "marker",
-					id: "circle",
+					kind: 'marker',
+					id: 'circle',
 					row,
 					col,
 					variant: circleVariant as 0 | 1 | 2 | 3,
@@ -413,11 +402,11 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 					raw.grid[row][nextCol2] === SPRITE_FULL_3[2]
 				) {
 					pieces.push({
-						kind: "tile",
-						id: "full3",
+						kind: 'tile',
+						id: 'full3',
 						row,
 						col,
-						axis: "h",
+						axis: 'h',
 						length: 3,
 					});
 					markVisited(row, col);
@@ -434,11 +423,11 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 					raw.grid[nextRow2][col] === SPRITE_FULL_3[2]
 				) {
 					pieces.push({
-						kind: "tile",
-						id: "full3",
+						kind: 'tile',
+						id: 'full3',
 						row,
 						col,
-						axis: "v",
+						axis: 'v',
 						length: 3,
 					});
 					markVisited(row, col);
@@ -450,16 +439,13 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 
 			if (sprite === SPRITE_FULL_2[0]) {
 				const nextCol = col + 1;
-				if (
-					inBounds(row, nextCol) &&
-					raw.grid[row][nextCol] === SPRITE_FULL_2[1]
-				) {
+				if (inBounds(row, nextCol) && raw.grid[row][nextCol] === SPRITE_FULL_2[1]) {
 					pieces.push({
-						kind: "tile",
-						id: "full2",
+						kind: 'tile',
+						id: 'full2',
 						row,
 						col,
-						axis: "h",
+						axis: 'h',
 						length: 2,
 					});
 					markVisited(row, col);
@@ -467,16 +453,13 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 					continue;
 				}
 				const nextRow = row + 1;
-				if (
-					inBounds(nextRow, col) &&
-					raw.grid[nextRow][col] === SPRITE_FULL_2[1]
-				) {
+				if (inBounds(nextRow, col) && raw.grid[nextRow][col] === SPRITE_FULL_2[1]) {
 					pieces.push({
-						kind: "tile",
-						id: "full2",
+						kind: 'tile',
+						id: 'full2',
 						row,
 						col,
-						axis: "v",
+						axis: 'v',
 						length: 2,
 					});
 					markVisited(row, col);
@@ -487,11 +470,11 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 
 			if (sprite === SPRITE_FULL_1) {
 				pieces.push({
-					kind: "tile",
-					id: "full1",
+					kind: 'tile',
+					id: 'full1',
 					row,
 					col,
-					axis: "h",
+					axis: 'h',
 					length: 1,
 				});
 				markVisited(row, col);
@@ -512,8 +495,5 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 };
 
 export const LEVELS: Record<number, Level> = Object.fromEntries(
-	Object.entries(RAW_LEVELS).map(([key, raw]) => [
-		Number(key),
-		convertSpriteGridToLevel(raw),
-	]),
+	Object.entries(RAW_LEVELS).map(([key, raw]) => [Number(key), convertSpriteGridToLevel(raw)]),
 );

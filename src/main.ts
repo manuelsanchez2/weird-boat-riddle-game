@@ -1,4 +1,4 @@
-import "./style.css";
+import './style.css';
 import {
 	convertSpriteGridToLevel,
 	RAW_LEVELS,
@@ -10,35 +10,21 @@ import {
 	SPRITE_PLAYER_DOWN,
 	SPRITE_PLAYER_UP,
 	SPRITE_VOID,
-} from "./sprite-map";
+} from './sprite-map';
 
 const rawLevel = RAW_LEVELS[1];
 convertSpriteGridToLevel(rawLevel);
-let gridState = rawLevel.grid.map((row) => [...row]);
+let gridState = rawLevel.grid.map(row => [...row]);
 let gameWon = false;
 
-const gridEl = document.getElementById("grid") as HTMLDivElement | null;
-const leftControls = document.getElementById(
-	"row-controls-left",
-) as HTMLDivElement | null;
-const rightControls = document.getElementById(
-	"row-controls-right",
-) as HTMLDivElement | null;
-const playerUpBtn = document.getElementById(
-	"player-up",
-) as HTMLButtonElement | null;
-const playerDownBtn = document.getElementById(
-	"player-down",
-) as HTMLButtonElement | null;
-const statusEl = document.getElementById(
-	"status",
-) as HTMLParagraphElement | null;
-const victoryModal = document.getElementById(
-	"victory-modal",
-) as HTMLDivElement | null;
-const victoryReset = document.getElementById(
-	"victory-reset",
-) as HTMLButtonElement | null;
+const gridEl = document.getElementById('grid') as HTMLDivElement | null;
+const leftControls = document.getElementById('row-controls-left') as HTMLDivElement | null;
+const rightControls = document.getElementById('row-controls-right') as HTMLDivElement | null;
+const playerUpBtn = document.getElementById('player-up') as HTMLButtonElement | null;
+const playerDownBtn = document.getElementById('player-down') as HTMLButtonElement | null;
+const statusEl = document.getElementById('status') as HTMLParagraphElement | null;
+const victoryModal = document.getElementById('victory-modal') as HTMLDivElement | null;
+const victoryReset = document.getElementById('victory-reset') as HTMLButtonElement | null;
 
 if (
 	!gridEl ||
@@ -50,7 +36,7 @@ if (
 	!victoryModal ||
 	!victoryReset
 ) {
-	throw new Error("Missing required DOM elements.");
+	throw new Error('Missing required DOM elements.');
 }
 
 const SHEET_COLS = 7;
@@ -65,24 +51,23 @@ const isVoid = (spriteId: number) => spriteId === SPRITE_VOID;
 
 const isEmpty = (spriteId: number) => spriteId === -1 || spriteId === SPRITE_BG;
 
-const isPassable = (spriteId: number) =>
-	isEmpty(spriteId) || isExitSprite(spriteId);
+const isPassable = (spriteId: number) => isEmpty(spriteId) || isExitSprite(spriteId);
 
 const makeSpriteCell = (spriteId: number) => {
-	const cell = document.createElement("div");
-	cell.className = "sprite-cell";
+	const cell = document.createElement('div');
+	cell.className = 'sprite-cell';
 	if (spriteId < 0 || spriteId === SPRITE_BG) {
-		cell.classList.add("sprite-empty");
+		cell.classList.add('sprite-empty');
 		return cell;
 	}
 	if (spriteId === SPRITE_VOID) {
-		cell.classList.add("sprite-void");
+		cell.classList.add('sprite-void');
 		return cell;
 	}
 	const x = spriteId % SHEET_COLS;
 	const y = Math.floor(spriteId / SHEET_COLS);
-	cell.style.setProperty("--sprite-x", String(x));
-	cell.style.setProperty("--sprite-y", String(y));
+	cell.style.setProperty('--sprite-x', String(x));
+	cell.style.setProperty('--sprite-y', String(y));
 	return cell;
 };
 
@@ -108,17 +93,12 @@ const findPlayerTop = () => {
 			const sprite = gridState[row][col];
 			if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
 				const expected =
-					sprite === SPRITE_PLAYER_UP[0]
-						? SPRITE_PLAYER_UP[1]
-						: SPRITE_PLAYER_DOWN[1];
-				if (
-					row + 1 < gridState.length &&
-					gridState[row + 1][col] === expected
-				) {
+					sprite === SPRITE_PLAYER_UP[0] ? SPRITE_PLAYER_UP[1] : SPRITE_PLAYER_DOWN[1];
+				if (row + 1 < gridState.length && gridState[row + 1][col] === expected) {
 					return {
 						row,
 						col,
-						dir: sprite === SPRITE_PLAYER_UP[0] ? "up" : "down",
+						dir: sprite === SPRITE_PLAYER_UP[0] ? 'up' : 'down',
 					} as const;
 				}
 			}
@@ -128,11 +108,11 @@ const findPlayerTop = () => {
 };
 
 const renderGrid = () => {
-	gridEl.classList.add("sprite-grid");
+	gridEl.classList.add('sprite-grid');
 	gridEl.style.gridTemplateColumns = `repeat(${rawLevel.width}, var(--tile-size))`;
-	gridEl.innerHTML = "";
-	gridState.forEach((row) => {
-		row.forEach((spriteId) => {
+	gridEl.innerHTML = '';
+	gridState.forEach(row => {
+		row.forEach(spriteId => {
 			const cell = makeSpriteCell(spriteId);
 			gridEl.appendChild(cell);
 		});
@@ -140,9 +120,7 @@ const renderGrid = () => {
 };
 
 const rowHasFixedCells = (rowIndex: number) =>
-	gridState[rowIndex].some(
-		(spriteId) => isVoid(spriteId) || isExitSprite(spriteId),
-	);
+	gridState[rowIndex].some(spriteId => isVoid(spriteId) || isExitSprite(spriteId));
 
 const getLinkedRows = (rowIndex: number) => {
 	const linked = new Set<number>([rowIndex]);
@@ -172,31 +150,31 @@ const getLinkedRows = (rowIndex: number) => {
 	return Array.from(linked).sort((a, b) => a - b);
 };
 
-const canShiftRows = (rowsToShift: number[], dir: "left" | "right") => {
-	return rowsToShift.every((row) => {
+const canShiftRows = (rowsToShift: number[], dir: 'left' | 'right') => {
+	return rowsToShift.every(row => {
 		if (rowHasFixedCells(row)) {
 			return false;
 		}
-		if (dir === "left") {
+		if (dir === 'left') {
 			return isEmpty(gridState[row][0]);
 		}
 		return isEmpty(gridState[row][gridState[row].length - 1]);
 	});
 };
 
-const canShiftRow = (rowIndex: number, dir: "left" | "right") => {
+const canShiftRow = (rowIndex: number, dir: 'left' | 'right') => {
 	const rowsToShift = getLinkedRows(rowIndex);
 	return canShiftRows(rowsToShift, dir);
 };
 
-const shiftRow = (rowIndex: number, dir: "left" | "right") => {
+const shiftRow = (rowIndex: number, dir: 'left' | 'right') => {
 	const rowsToShift = getLinkedRows(rowIndex);
 	if (!canShiftRows(rowsToShift, dir)) {
 		return false;
 	}
-	rowsToShift.forEach((rowIndexToShift) => {
+	rowsToShift.forEach(rowIndexToShift => {
 		const row = gridState[rowIndexToShift];
-		if (dir === "left") {
+		if (dir === 'left') {
 			row.shift();
 			row.push(-1);
 		} else {
@@ -207,7 +185,7 @@ const shiftRow = (rowIndex: number, dir: "left" | "right") => {
 	return true;
 };
 
-const movePlayer = (dir: "up" | "down") => {
+const movePlayer = (dir: 'up' | 'down') => {
 	const player = findPlayerTop();
 	if (!player) {
 		return false;
@@ -215,7 +193,7 @@ const movePlayer = (dir: "up" | "down") => {
 	const { row, col } = player;
 	const topSprite = gridState[row][col];
 	const bottomSprite = gridState[row + 1][col];
-	if (dir === "up") {
+	if (dir === 'up') {
 		if (row - 1 < 0 || !isPassable(gridState[row - 1][col])) {
 			return false;
 		}
@@ -235,33 +213,33 @@ const movePlayer = (dir: "up" | "down") => {
 };
 
 const renderRowControls = () => {
-	leftControls.innerHTML = "";
-	rightControls.innerHTML = "";
+	leftControls.innerHTML = '';
+	rightControls.innerHTML = '';
 	for (let row = 0; row < rawLevel.height; row += 1) {
 		if (rowHasFixedCells(row)) {
-			const leftSpacer = document.createElement("div");
-			leftSpacer.className = "row-spacer";
+			const leftSpacer = document.createElement('div');
+			leftSpacer.className = 'row-spacer';
 			leftControls.appendChild(leftSpacer);
-			const rightSpacer = document.createElement("div");
-			rightSpacer.className = "row-spacer";
+			const rightSpacer = document.createElement('div');
+			rightSpacer.className = 'row-spacer';
 			rightControls.appendChild(rightSpacer);
 			continue;
 		}
-		const leftBtn = document.createElement("button");
-		leftBtn.textContent = "◀";
-		leftBtn.disabled = !canShiftRow(row, "left");
-		leftBtn.addEventListener("click", () => {
-			if (shiftRow(row, "left")) {
+		const leftBtn = document.createElement('button');
+		leftBtn.textContent = '◀';
+		leftBtn.disabled = !canShiftRow(row, 'left');
+		leftBtn.addEventListener('click', () => {
+			if (shiftRow(row, 'left')) {
 				statusEl.textContent = `Row ${row + 1} shifted left.`;
 				render();
 			}
 		});
 
-		const rightBtn = document.createElement("button");
-		rightBtn.textContent = "▶";
-		rightBtn.disabled = !canShiftRow(row, "right");
-		rightBtn.addEventListener("click", () => {
-			if (shiftRow(row, "right")) {
+		const rightBtn = document.createElement('button');
+		rightBtn.textContent = '▶';
+		rightBtn.disabled = !canShiftRow(row, 'right');
+		rightBtn.addEventListener('click', () => {
+			if (shiftRow(row, 'right')) {
 				statusEl.textContent = `Row ${row + 1} shifted right.`;
 				render();
 			}
@@ -284,11 +262,9 @@ const updatePlayerButtons = () => {
 		playerDownBtn.disabled = true;
 		return;
 	}
-	playerUpBtn.disabled =
-		player.row - 1 < 0 || !isPassable(gridState[player.row - 1][player.col]);
+	playerUpBtn.disabled = player.row - 1 < 0 || !isPassable(gridState[player.row - 1][player.col]);
 	playerDownBtn.disabled =
-		player.row + 2 >= gridState.length ||
-		!isPassable(gridState[player.row + 2][player.col]);
+		player.row + 2 >= gridState.length || !isPassable(gridState[player.row + 2][player.col]);
 };
 
 const checkVictory = () => {
@@ -301,18 +277,18 @@ const checkVictory = () => {
 	}
 	if (player.row === exitTop.row && player.col === exitTop.col) {
 		gameWon = true;
-		victoryModal.classList.add("open");
-		victoryModal.setAttribute("aria-hidden", "false");
-		statusEl.textContent = "Harbor reached!";
+		victoryModal.classList.add('open');
+		victoryModal.setAttribute('aria-hidden', 'false');
+		statusEl.textContent = 'Harbor reached!';
 	}
 };
 
 const resetGame = () => {
-	gridState = rawLevel.grid.map((row) => [...row]);
+	gridState = rawLevel.grid.map(row => [...row]);
 	gameWon = false;
-	victoryModal.classList.remove("open");
-	victoryModal.setAttribute("aria-hidden", "true");
-	statusEl.textContent = "Slide rows to make space, then move the player.";
+	victoryModal.classList.remove('open');
+	victoryModal.setAttribute('aria-hidden', 'true');
+	statusEl.textContent = 'Slide rows to make space, then move the player.';
 	render();
 };
 
@@ -323,26 +299,26 @@ const render = () => {
 	checkVictory();
 };
 
-playerUpBtn.addEventListener("click", () => {
+playerUpBtn.addEventListener('click', () => {
 	if (gameWon) {
 		return;
 	}
-	if (movePlayer("up")) {
-		statusEl.textContent = "Player moved up.";
+	if (movePlayer('up')) {
+		statusEl.textContent = 'Player moved up.';
 		render();
 	}
 });
 
-playerDownBtn.addEventListener("click", () => {
+playerDownBtn.addEventListener('click', () => {
 	if (gameWon) {
 		return;
 	}
-	if (movePlayer("down")) {
-		statusEl.textContent = "Player moved down.";
+	if (movePlayer('down')) {
+		statusEl.textContent = 'Player moved down.';
 		render();
 	}
 });
 
-victoryReset.addEventListener("click", resetGame);
+victoryReset.addEventListener('click', resetGame);
 
 render();

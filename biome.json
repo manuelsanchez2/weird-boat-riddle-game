@@ -11,16 +11,34 @@
 	},
 	"formatter": {
 		"enabled": true,
-		"indentStyle": "tab"
+		"indentStyle": "tab",
+		"indentWidth": 4,
+		"lineWidth": 100
 	},
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": true
+			"recommended": true,
+			"suspicious": {
+				"noDoubleEquals": {
+					"level": "error",
+					"options": {
+						"ignoreNull": false
+					}
+				}
+			}
 		}
 	},
 	"javascript": {
 		"formatter": {
+			"quoteStyle": "single",
+			"quoteProperties": "preserve",
+			"arrowParentheses": "asNeeded"
+		}
+	},
+	"css": {
+		"formatter": {
+			"enabled": true,
 			"quoteStyle": "double"
 		}
 	},
