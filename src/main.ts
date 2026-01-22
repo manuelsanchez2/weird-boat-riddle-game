@@ -7,6 +7,8 @@ import {
 	SPRITE_BLOCK_2_UP,
 	SPRITE_EXIT_DOWN,
 	SPRITE_EXIT_UP,
+	SPRITE_FULL_2,
+	SPRITE_FULL_3,
 	SPRITE_PLAYER_DOWN,
 	SPRITE_PLAYER_UP,
 	SPRITE_VOID,
@@ -147,28 +149,136 @@ const renderGrid = () => {
 const rowHasFixedCells = (rowIndex: number) =>
 	gridState[rowIndex].some(spriteId => isVoid(spriteId) || isExitSprite(spriteId));
 
-const getLinkedRows = (rowIndex: number) => {
-	const linked = new Set<number>([rowIndex]);
+const rowHasOrphanedVerticalPiece = (rowIndex: number) => {
+	const verticalPairs: Array<[number, number]> = [
+		[SPRITE_PLAYER_UP[0], SPRITE_PLAYER_UP[1]],
+		[SPRITE_PLAYER_DOWN[0], SPRITE_PLAYER_DOWN[1]],
+		[SPRITE_BLOCK_2_UP[0], SPRITE_BLOCK_2_UP[1]],
+		[SPRITE_BLOCK_2_DOWN[0], SPRITE_BLOCK_2_DOWN[1]],
+		[SPRITE_EXIT_UP[0], SPRITE_EXIT_UP[1]],
+		[SPRITE_EXIT_DOWN[0], SPRITE_EXIT_DOWN[1]],
+		[SPRITE_FULL_2[0], SPRITE_FULL_2[1]],
+	];
 	for (let col = 0; col < levelData.width; col += 1) {
 		const sprite = gridState[rowIndex][col];
-		if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
-			if (rowIndex + 1 < levelData.height) {
-				linked.add(rowIndex + 1);
+		for (const [top, bottom] of verticalPairs) {
+			if (sprite === top) {
+				// Only treat as orphan if it looks like a vertical piece.
+				if (rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === bottom) {
+					continue;
+				}
+				if (
+					top === SPRITE_PLAYER_UP[0] ||
+					top === SPRITE_PLAYER_DOWN[0] ||
+					top === SPRITE_BLOCK_2_UP[0] ||
+					top === SPRITE_BLOCK_2_DOWN[0] ||
+					top === SPRITE_EXIT_UP[0] ||
+					top === SPRITE_EXIT_DOWN[0]
+				) {
+					return true;
+				}
+			}
+			if (sprite === bottom) {
+				if (rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === top) {
+					continue;
+				}
+				if (
+					bottom === SPRITE_PLAYER_UP[1] ||
+					bottom === SPRITE_PLAYER_DOWN[1] ||
+					bottom === SPRITE_BLOCK_2_UP[1] ||
+					bottom === SPRITE_BLOCK_2_DOWN[1] ||
+					bottom === SPRITE_EXIT_UP[1] ||
+					bottom === SPRITE_EXIT_DOWN[1]
+				) {
+					return true;
+				}
 			}
 		}
-		if (sprite === SPRITE_PLAYER_UP[1] || sprite === SPRITE_PLAYER_DOWN[1]) {
-			if (rowIndex - 1 >= 0) {
-				linked.add(rowIndex - 1);
+		if (sprite === SPRITE_FULL_3[0]) {
+			if (
+				rowIndex + 2 < levelData.height &&
+				gridState[rowIndex + 1][col] === SPRITE_FULL_3[1] &&
+				gridState[rowIndex + 2][col] === SPRITE_FULL_3[2]
+			) {
+				continue;
 			}
 		}
-		if (sprite === SPRITE_BLOCK_2_UP[0] || sprite === SPRITE_BLOCK_2_DOWN[0]) {
-			if (rowIndex + 1 < levelData.height) {
-				linked.add(rowIndex + 1);
+		if (sprite === SPRITE_FULL_3[1]) {
+			if (
+				rowIndex - 1 >= 0 &&
+				rowIndex + 1 < levelData.height &&
+				gridState[rowIndex - 1][col] === SPRITE_FULL_3[0] &&
+				gridState[rowIndex + 1][col] === SPRITE_FULL_3[2]
+			) {
+				continue;
 			}
 		}
-		if (sprite === SPRITE_BLOCK_2_UP[1] || sprite === SPRITE_BLOCK_2_DOWN[1]) {
-			if (rowIndex - 1 >= 0) {
-				linked.add(rowIndex - 1);
+		if (sprite === SPRITE_FULL_3[2]) {
+			if (
+				rowIndex - 2 >= 0 &&
+				gridState[rowIndex - 1][col] === SPRITE_FULL_3[1] &&
+				gridState[rowIndex - 2][col] === SPRITE_FULL_3[0]
+			) {
+				continue;
+			}
+		}
+	}
+	return false;
+};
+
+const getLinkedRows = (rowIndex: number) => {
+	const linked = new Set<number>([rowIndex]);
+	const addRow = (row: number) => {
+		if (row >= 0 && row < levelData.height) {
+			linked.add(row);
+		}
+	};
+	const verticalPairs: Array<[number, number]> = [
+		[SPRITE_PLAYER_UP[0], SPRITE_PLAYER_UP[1]],
+		[SPRITE_PLAYER_DOWN[0], SPRITE_PLAYER_DOWN[1]],
+		[SPRITE_BLOCK_2_UP[0], SPRITE_BLOCK_2_UP[1]],
+		[SPRITE_BLOCK_2_DOWN[0], SPRITE_BLOCK_2_DOWN[1]],
+		[SPRITE_EXIT_UP[0], SPRITE_EXIT_UP[1]],
+		[SPRITE_EXIT_DOWN[0], SPRITE_EXIT_DOWN[1]],
+		[SPRITE_FULL_2[0], SPRITE_FULL_2[1]],
+	];
+	for (let col = 0; col < levelData.width; col += 1) {
+		const sprite = gridState[rowIndex][col];
+		verticalPairs.forEach(([top, bottom]) => {
+			if (sprite === top && rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === bottom) {
+				addRow(rowIndex + 1);
+			}
+			if (sprite === bottom && rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === top) {
+				addRow(rowIndex - 1);
+			}
+		});
+
+		if (sprite === SPRITE_FULL_3[0]) {
+			if (
+				rowIndex + 2 < levelData.height &&
+				gridState[rowIndex + 1][col] === SPRITE_FULL_3[1] &&
+				gridState[rowIndex + 2][col] === SPRITE_FULL_3[2]
+			) {
+				addRow(rowIndex + 1);
+				addRow(rowIndex + 2);
+			}
+		}
+		if (sprite === SPRITE_FULL_3[1]) {
+			if (rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === SPRITE_FULL_3[0]) {
+				addRow(rowIndex - 1);
+			}
+			if (rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === SPRITE_FULL_3[2]) {
+				addRow(rowIndex + 1);
+			}
+		}
+		if (sprite === SPRITE_FULL_3[2]) {
+			if (
+				rowIndex - 2 >= 0 &&
+				gridState[rowIndex - 1][col] === SPRITE_FULL_3[1] &&
+				gridState[rowIndex - 2][col] === SPRITE_FULL_3[0]
+			) {
+				addRow(rowIndex - 1);
+				addRow(rowIndex - 2);
 			}
 		}
 	}
@@ -178,6 +288,9 @@ const getLinkedRows = (rowIndex: number) => {
 const canShiftRows = (rowsToShift: number[], dir: 'left' | 'right') => {
 	return rowsToShift.every(row => {
 		if (rowHasFixedCells(row)) {
+			return false;
+		}
+		if (rowHasOrphanedVerticalPiece(row)) {
 			return false;
 		}
 		if (dir === 'left') {
