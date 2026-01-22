@@ -15,6 +15,7 @@ import {
 const rawLevel = RAW_LEVELS[1];
 convertSpriteGridToLevel(rawLevel);
 let gridState = rawLevel.grid.map((row) => [...row]);
+let gameWon = false;
 
 const gridEl = document.getElementById("grid") as HTMLDivElement | null;
 const leftControls = document.getElementById("row-controls-left") as HTMLDivElement | null;
@@ -22,8 +23,10 @@ const rightControls = document.getElementById("row-controls-right") as HTMLDivEl
 const playerUpBtn = document.getElementById("player-up") as HTMLButtonElement | null;
 const playerDownBtn = document.getElementById("player-down") as HTMLButtonElement | null;
 const statusEl = document.getElementById("status") as HTMLParagraphElement | null;
+const victoryModal = document.getElementById("victory-modal") as HTMLDivElement | null;
+const victoryReset = document.getElementById("victory-reset") as HTMLButtonElement | null;
 
-if (!gridEl || !leftControls || !rightControls || !playerUpBtn || !playerDownBtn || !statusEl) {
+if (!gridEl || !leftControls || !rightControls || !playerUpBtn || !playerDownBtn || !statusEl || !victoryModal || !victoryReset) {
 	throw new Error("Missing required DOM elements.");
 }
 
@@ -58,6 +61,22 @@ const makeSpriteCell = (spriteId: number) => {
 	cell.style.setProperty("--sprite-y", String(y));
 	return cell;
 };
+
+const findExitTop = () => {
+	for (let row = 0; row < gridState.length - 1; row += 1) {
+		for (let col = 0; col < gridState[row].length; col += 1) {
+			if (
+				gridState[row][col] === SPRITE_EXIT_DOWN[0] &&
+				gridState[row + 1][col] === SPRITE_EXIT_DOWN[1]
+			) {
+				return { row, col } as const;
+			}
+		}
+	}
+	return null;
+};
+
+const exitTop = findExitTop();
 
 const findPlayerTop = () => {
 	for (let row = 0; row < gridState.length; row += 1) {
@@ -184,6 +203,15 @@ const renderRowControls = () => {
 	leftControls.innerHTML = "";
 	rightControls.innerHTML = "";
 	for (let row = 0; row < rawLevel.height; row += 1) {
+		if (rowHasFixedCells(row)) {
+			const leftSpacer = document.createElement("div");
+			leftSpacer.className = "row-spacer";
+			leftControls.appendChild(leftSpacer);
+			const rightSpacer = document.createElement("div");
+			rightSpacer.className = "row-spacer";
+			rightControls.appendChild(rightSpacer);
+			continue;
+		}
 		const leftBtn = document.createElement("button");
 		leftBtn.textContent = "◀";
 		leftBtn.disabled = !canShiftRow(row, "left");
@@ -216,6 +244,11 @@ const updatePlayerButtons = () => {
 		playerDownBtn.disabled = true;
 		return;
 	}
+	if (gameWon) {
+		playerUpBtn.disabled = true;
+		playerDownBtn.disabled = true;
+		return;
+	}
 	playerUpBtn.disabled =
 		player.row - 1 < 0 || !isPassable(gridState[player.row - 1][player.col]);
 	playerDownBtn.disabled =
@@ -223,13 +256,42 @@ const updatePlayerButtons = () => {
 		!isPassable(gridState[player.row + 2][player.col]);
 };
 
+const checkVictory = () => {
+	if (!exitTop) {
+		return;
+	}
+	const player = findPlayerTop();
+	if (!player) {
+		return;
+	}
+	if (player.row === exitTop.row && player.col === exitTop.col) {
+		gameWon = true;
+		victoryModal.classList.add("open");
+		victoryModal.setAttribute("aria-hidden", "false");
+		statusEl.textContent = "Harbor reached!";
+	}
+};
+
+const resetGame = () => {
+	gridState = rawLevel.grid.map((row) => [...row]);
+	gameWon = false;
+	victoryModal.classList.remove("open");
+	victoryModal.setAttribute("aria-hidden", "true");
+	statusEl.textContent = "Slide rows to make space, then move the player.";
+	render();
+};
+
 const render = () => {
 	renderGrid();
 	renderRowControls();
 	updatePlayerButtons();
+	checkVictory();
 };
 
 playerUpBtn.addEventListener("click", () => {
+	if (gameWon) {
+		return;
+	}
 	if (movePlayer("up")) {
 		statusEl.textContent = "Player moved up.";
 		render();
@@ -237,10 +299,15 @@ playerUpBtn.addEventListener("click", () => {
 });
 
 playerDownBtn.addEventListener("click", () => {
+	if (gameWon) {
+		return;
+	}
 	if (movePlayer("down")) {
 		statusEl.textContent = "Player moved down.";
 		render();
 	}
 });
+
+victoryReset.addEventListener("click", resetGame);
 
 render();

@@ -33,6 +33,38 @@ body {
 	min-height: 100vh;
 }
 
+.modal {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 10, 20, 0.75);
+  z-index: 10;
+}
+
+.modal.open {
+  display: flex;
+}
+
+.modal-card {
+  background: rgba(15, 23, 42, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  text-align: center;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.modal-card h2 {
+  margin: 0 0 10px;
+}
+
+.modal-card p {
+  margin: 0 0 18px;
+  color: rgba(224, 251, 252, 0.75);
+}
+
 .scene {
 	max-width: 1200px;
 	margin: 0 auto;
@@ -132,8 +164,12 @@ h1 {
 
 .sprite-void {
   background-image: none;
-  background-color: #05070f;
-  border: 1px solid rgba(0, 0, 0, 0.7);
+  background-color: transparent;
+  border: none;
+}
+
+.row-spacer {
+  height: var(--tile-size);
 }
 
 .row-controls {
