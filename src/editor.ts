@@ -1,5 +1,7 @@
 import './editor.css';
+import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 import {
+	convertSpriteGridToLevel,
 	SPRITE_BG,
 	SPRITE_BLOCK_2_DOWN,
 	SPRITE_BLOCK_2_UP,
@@ -13,9 +15,7 @@ import {
 	SPRITE_PLAYER_UP,
 	SPRITE_TRIANGLE,
 	SPRITE_VOID,
-	convertSpriteGridToLevel,
 } from './sprite-map';
-import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 
 type Axis = 'h' | 'v';
 type ToolId =
@@ -278,7 +278,10 @@ function exportLevel(): LevelExport {
 
 	for (let row = 0; row < grid.length - 1; row += 1) {
 		for (let col = 0; col < grid[row].length; col += 1) {
-			if (grid[row][col] === SPRITE_EXIT_DOWN[0] && grid[row + 1][col] === SPRITE_EXIT_DOWN[1]) {
+			if (
+				grid[row][col] === SPRITE_EXIT_DOWN[0] &&
+				grid[row + 1][col] === SPRITE_EXIT_DOWN[1]
+			) {
 				exitCol = col;
 				exitDir = 'down';
 				break;

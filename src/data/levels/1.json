@@ -5,7 +5,7 @@
 		"col": 4,
 		"dir": "down"
 	},
-  "grid": [
+	"grid": [
 		[-1, 9, 22, 1, -1, 4, 5, 6, -1],
 		[-1, -1, 29, 4, 5, 6, -1, 16, -1],
 		[10, -1, 2, 3, -1, 2, 3, -1, -1],
@@ -15,31 +15,39 @@
 		[2, 3, -1, 2, 3, -1, 11, -1, -1],
 		[-1, -1, 4, 5, 6, -1, 4, 5, 6],
 		[-2, -2, -2, -2, 7, -2, -2, -2, -2],
-    [-2, -2, -2, -2, 14, -2, -2, -2, -2]
-  ],
-  "pieces": [
-    { "kind": "marker", "id": "triangle", "row": 0, "col": 1, "variant": 0 },
-    { "kind": "player", "id": "player", "row": 0, "col": 2, "dir": "down", "axis": "v", "length": 2 },
-    { "kind": "tile", "id": "full1", "row": 0, "col": 3, "axis": "h", "length": 1 },
-    { "kind": "tile", "id": "full3", "row": 0, "col": 5, "axis": "h", "length": 3 },
-    { "kind": "tile", "id": "full3", "row": 1, "col": 3, "axis": "h", "length": 3 },
-    { "kind": "marker", "id": "circle", "row": 1, "col": 7, "variant": 0 },
-    { "kind": "marker", "id": "triangle", "row": 2, "col": 0, "variant": 1 },
-    { "kind": "tile", "id": "full2", "row": 2, "col": 2, "axis": "h", "length": 2 },
-    { "kind": "tile", "id": "full2", "row": 2, "col": 5, "axis": "h", "length": 2 },
-    { "kind": "marker", "id": "triangle", "row": 3, "col": 0, "variant": 2 },
-    { "kind": "tile", "id": "full1", "row": 3, "col": 2, "axis": "h", "length": 1 },
-    { "kind": "tile", "id": "full3", "row": 3, "col": 4, "axis": "h", "length": 3 },
-    { "kind": "marker", "id": "triangle", "row": 4, "col": 0, "variant": 3 },
-    { "kind": "tile", "id": "full1", "row": 4, "col": 2, "axis": "h", "length": 1 },
-    { "kind": "tile", "id": "full3", "row": 4, "col": 4, "axis": "h", "length": 3 },
-    { "kind": "tile", "id": "full1", "row": 5, "col": 0, "axis": "h", "length": 1 },
-    { "kind": "tile", "id": "full3", "row": 5, "col": 2, "axis": "h", "length": 3 },
-    { "kind": "marker", "id": "circle", "row": 5, "col": 6, "variant": 2 },
-    { "kind": "tile", "id": "full2", "row": 6, "col": 0, "axis": "h", "length": 2 },
-    { "kind": "tile", "id": "full2", "row": 6, "col": 3, "axis": "h", "length": 2 },
-    { "kind": "marker", "id": "triangle", "row": 6, "col": 6, "variant": 2 },
-    { "kind": "tile", "id": "full3", "row": 7, "col": 2, "axis": "h", "length": 3 },
-    { "kind": "tile", "id": "full3", "row": 7, "col": 6, "axis": "h", "length": 3 }
-  ]
+		[-2, -2, -2, -2, 14, -2, -2, -2, -2]
+	],
+	"pieces": [
+		{ "kind": "marker", "id": "triangle", "row": 0, "col": 1, "variant": 0 },
+		{
+			"kind": "player",
+			"id": "player",
+			"row": 0,
+			"col": 2,
+			"dir": "down",
+			"axis": "v",
+			"length": 2
+		},
+		{ "kind": "tile", "id": "full1", "row": 0, "col": 3, "axis": "h", "length": 1 },
+		{ "kind": "tile", "id": "full3", "row": 0, "col": 5, "axis": "h", "length": 3 },
+		{ "kind": "tile", "id": "full3", "row": 1, "col": 3, "axis": "h", "length": 3 },
+		{ "kind": "marker", "id": "circle", "row": 1, "col": 7, "variant": 0 },
+		{ "kind": "marker", "id": "triangle", "row": 2, "col": 0, "variant": 1 },
+		{ "kind": "tile", "id": "full2", "row": 2, "col": 2, "axis": "h", "length": 2 },
+		{ "kind": "tile", "id": "full2", "row": 2, "col": 5, "axis": "h", "length": 2 },
+		{ "kind": "marker", "id": "triangle", "row": 3, "col": 0, "variant": 2 },
+		{ "kind": "tile", "id": "full1", "row": 3, "col": 2, "axis": "h", "length": 1 },
+		{ "kind": "tile", "id": "full3", "row": 3, "col": 4, "axis": "h", "length": 3 },
+		{ "kind": "marker", "id": "triangle", "row": 4, "col": 0, "variant": 3 },
+		{ "kind": "tile", "id": "full1", "row": 4, "col": 2, "axis": "h", "length": 1 },
+		{ "kind": "tile", "id": "full3", "row": 4, "col": 4, "axis": "h", "length": 3 },
+		{ "kind": "tile", "id": "full1", "row": 5, "col": 0, "axis": "h", "length": 1 },
+		{ "kind": "tile", "id": "full3", "row": 5, "col": 2, "axis": "h", "length": 3 },
+		{ "kind": "marker", "id": "circle", "row": 5, "col": 6, "variant": 2 },
+		{ "kind": "tile", "id": "full2", "row": 6, "col": 0, "axis": "h", "length": 2 },
+		{ "kind": "tile", "id": "full2", "row": 6, "col": 3, "axis": "h", "length": 2 },
+		{ "kind": "marker", "id": "triangle", "row": 6, "col": 6, "variant": 2 },
+		{ "kind": "tile", "id": "full3", "row": 7, "col": 2, "axis": "h", "length": 3 },
+		{ "kind": "tile", "id": "full3", "row": 7, "col": 6, "axis": "h", "length": 3 }
+	]
 }

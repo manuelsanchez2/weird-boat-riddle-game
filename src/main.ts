@@ -7,8 +7,6 @@ import {
 	SPRITE_BLOCK_2_UP,
 	SPRITE_EXIT_DOWN,
 	SPRITE_EXIT_UP,
-	SPRITE_FULL_2,
-	SPRITE_FULL_3,
 	SPRITE_PLAYER_DOWN,
 	SPRITE_PLAYER_UP,
 	SPRITE_VOID,
@@ -30,9 +28,9 @@ const playerUpBtn = document.getElementById('player-up') as HTMLButtonElement | 
 const playerDownBtn = document.getElementById('player-down') as HTMLButtonElement | null;
 const statusEl = document.getElementById('status') as HTMLParagraphElement | null;
 const victoryModal = document.getElementById('victory-modal') as HTMLDivElement | null;
-const victoryReset = document.getElementById('victory-reset') as HTMLButtonElement | null;
+const victoryNext = document.getElementById('victory-next') as HTMLButtonElement | null;
 const levelSelect = document.getElementById('level-select') as HTMLSelectElement | null;
-const victorySuggestions = document.getElementById('victory-suggestions') as HTMLDivElement | null;
+const victoryMessage = document.getElementById('victory-message') as HTMLParagraphElement | null;
 
 if (
 	!gridEl ||
@@ -42,9 +40,9 @@ if (
 	!playerDownBtn ||
 	!statusEl ||
 	!victoryModal ||
-	!victoryReset ||
+	!victoryNext ||
 	!levelSelect ||
-	!victorySuggestions
+	!victoryMessage
 ) {
 	throw new Error('Missing required DOM elements.');
 }
@@ -84,7 +82,10 @@ const makeSpriteCell = (spriteId: number) => {
 const findExitTop = (grid: number[][]) => {
 	for (let row = 0; row < grid.length - 1; row += 1) {
 		for (let col = 0; col < grid[row].length; col += 1) {
-			if (grid[row][col] === SPRITE_EXIT_DOWN[0] && grid[row + 1][col] === SPRITE_EXIT_DOWN[1]) {
+			if (
+				grid[row][col] === SPRITE_EXIT_DOWN[0] &&
+				grid[row + 1][col] === SPRITE_EXIT_DOWN[1]
+			) {
 				return { row, col } as const;
 			}
 			if (grid[row][col] === SPRITE_EXIT_UP[0] && grid[row + 1][col] === SPRITE_EXIT_UP[1]) {
@@ -155,71 +156,19 @@ const rowHasOrphanedVerticalPiece = (rowIndex: number) => {
 		[SPRITE_PLAYER_DOWN[0], SPRITE_PLAYER_DOWN[1]],
 		[SPRITE_BLOCK_2_UP[0], SPRITE_BLOCK_2_UP[1]],
 		[SPRITE_BLOCK_2_DOWN[0], SPRITE_BLOCK_2_DOWN[1]],
-		[SPRITE_EXIT_UP[0], SPRITE_EXIT_UP[1]],
-		[SPRITE_EXIT_DOWN[0], SPRITE_EXIT_DOWN[1]],
-		[SPRITE_FULL_2[0], SPRITE_FULL_2[1]],
 	];
 	for (let col = 0; col < levelData.width; col += 1) {
 		const sprite = gridState[rowIndex][col];
 		for (const [top, bottom] of verticalPairs) {
 			if (sprite === top) {
-				// Only treat as orphan if it looks like a vertical piece.
-				if (rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === bottom) {
-					continue;
-				}
-				if (
-					top === SPRITE_PLAYER_UP[0] ||
-					top === SPRITE_PLAYER_DOWN[0] ||
-					top === SPRITE_BLOCK_2_UP[0] ||
-					top === SPRITE_BLOCK_2_DOWN[0] ||
-					top === SPRITE_EXIT_UP[0] ||
-					top === SPRITE_EXIT_DOWN[0]
-				) {
+				if (rowIndex + 1 >= levelData.height || gridState[rowIndex + 1][col] !== bottom) {
 					return true;
 				}
 			}
 			if (sprite === bottom) {
-				if (rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === top) {
-					continue;
-				}
-				if (
-					bottom === SPRITE_PLAYER_UP[1] ||
-					bottom === SPRITE_PLAYER_DOWN[1] ||
-					bottom === SPRITE_BLOCK_2_UP[1] ||
-					bottom === SPRITE_BLOCK_2_DOWN[1] ||
-					bottom === SPRITE_EXIT_UP[1] ||
-					bottom === SPRITE_EXIT_DOWN[1]
-				) {
+				if (rowIndex - 1 < 0 || gridState[rowIndex - 1][col] !== top) {
 					return true;
 				}
-			}
-		}
-		if (sprite === SPRITE_FULL_3[0]) {
-			if (
-				rowIndex + 2 < levelData.height &&
-				gridState[rowIndex + 1][col] === SPRITE_FULL_3[1] &&
-				gridState[rowIndex + 2][col] === SPRITE_FULL_3[2]
-			) {
-				continue;
-			}
-		}
-		if (sprite === SPRITE_FULL_3[1]) {
-			if (
-				rowIndex - 1 >= 0 &&
-				rowIndex + 1 < levelData.height &&
-				gridState[rowIndex - 1][col] === SPRITE_FULL_3[0] &&
-				gridState[rowIndex + 1][col] === SPRITE_FULL_3[2]
-			) {
-				continue;
-			}
-		}
-		if (sprite === SPRITE_FULL_3[2]) {
-			if (
-				rowIndex - 2 >= 0 &&
-				gridState[rowIndex - 1][col] === SPRITE_FULL_3[1] &&
-				gridState[rowIndex - 2][col] === SPRITE_FULL_3[0]
-			) {
-				continue;
 			}
 		}
 	}
@@ -238,49 +187,21 @@ const getLinkedRows = (rowIndex: number) => {
 		[SPRITE_PLAYER_DOWN[0], SPRITE_PLAYER_DOWN[1]],
 		[SPRITE_BLOCK_2_UP[0], SPRITE_BLOCK_2_UP[1]],
 		[SPRITE_BLOCK_2_DOWN[0], SPRITE_BLOCK_2_DOWN[1]],
-		[SPRITE_EXIT_UP[0], SPRITE_EXIT_UP[1]],
-		[SPRITE_EXIT_DOWN[0], SPRITE_EXIT_DOWN[1]],
-		[SPRITE_FULL_2[0], SPRITE_FULL_2[1]],
 	];
 	for (let col = 0; col < levelData.width; col += 1) {
 		const sprite = gridState[rowIndex][col];
 		verticalPairs.forEach(([top, bottom]) => {
-			if (sprite === top && rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === bottom) {
+			if (
+				sprite === top &&
+				rowIndex + 1 < levelData.height &&
+				gridState[rowIndex + 1][col] === bottom
+			) {
 				addRow(rowIndex + 1);
 			}
 			if (sprite === bottom && rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === top) {
 				addRow(rowIndex - 1);
 			}
 		});
-
-		if (sprite === SPRITE_FULL_3[0]) {
-			if (
-				rowIndex + 2 < levelData.height &&
-				gridState[rowIndex + 1][col] === SPRITE_FULL_3[1] &&
-				gridState[rowIndex + 2][col] === SPRITE_FULL_3[2]
-			) {
-				addRow(rowIndex + 1);
-				addRow(rowIndex + 2);
-			}
-		}
-		if (sprite === SPRITE_FULL_3[1]) {
-			if (rowIndex - 1 >= 0 && gridState[rowIndex - 1][col] === SPRITE_FULL_3[0]) {
-				addRow(rowIndex - 1);
-			}
-			if (rowIndex + 1 < levelData.height && gridState[rowIndex + 1][col] === SPRITE_FULL_3[2]) {
-				addRow(rowIndex + 1);
-			}
-		}
-		if (sprite === SPRITE_FULL_3[2]) {
-			if (
-				rowIndex - 2 >= 0 &&
-				gridState[rowIndex - 1][col] === SPRITE_FULL_3[1] &&
-				gridState[rowIndex - 2][col] === SPRITE_FULL_3[0]
-			) {
-				addRow(rowIndex - 1);
-				addRow(rowIndex - 2);
-			}
-		}
 	}
 	return Array.from(linked).sort((a, b) => a - b);
 };
@@ -301,7 +222,7 @@ const canShiftRows = (rowsToShift: number[], dir: 'left' | 'right') => {
 };
 
 const canShiftRow = (rowIndex: number, dir: 'left' | 'right') => {
-		const rowsToShift = getLinkedRows(rowIndex);
+	const rowsToShift = getLinkedRows(rowIndex);
 	return canShiftRows(rowsToShift, dir);
 };
 
@@ -418,7 +339,17 @@ const checkVictory = () => {
 		victoryModal.classList.add('open');
 		victoryModal.setAttribute('aria-hidden', 'false');
 		statusEl.textContent = 'Level completed!';
-		renderSuggestions();
+		const nextId = getNextLevelId();
+		if (nextId === null) {
+			victoryMessage.textContent =
+				'Congratulations! You finished the last level. Come back later for more levels.';
+			victoryNext.textContent = 'No More Levels';
+			victoryNext.disabled = true;
+		} else {
+			victoryMessage.textContent = 'You guided the red boat into the exit.';
+			victoryNext.textContent = `Next Level (${nextId})`;
+			victoryNext.disabled = false;
+		}
 	}
 };
 
@@ -426,25 +357,12 @@ const resetGame = () => {
 	loadLevel(currentLevelId);
 };
 
-const renderSuggestions = () => {
-	victorySuggestions.innerHTML = '';
-	const otherLevels = RAW_LEVEL_LIST.filter(({ id }) => id !== currentLevelId);
-	if (otherLevels.length === 0) {
-		const empty = document.createElement('span');
-		empty.textContent = 'No other levels available yet.';
-		victorySuggestions.appendChild(empty);
-		return;
+const getNextLevelId = () => {
+	const index = RAW_LEVEL_LIST.findIndex(({ id }) => id === currentLevelId);
+	if (index === -1 || index + 1 >= RAW_LEVEL_LIST.length) {
+		return null;
 	}
-	otherLevels.slice(0, 3).forEach(({ id }) => {
-		const button = document.createElement('button');
-		button.textContent = `Play Level ${id}`;
-		button.addEventListener('click', () => {
-			victoryModal.classList.remove('open');
-			victoryModal.setAttribute('aria-hidden', 'true');
-			loadLevel(id);
-		});
-		victorySuggestions.appendChild(button);
-	});
+	return RAW_LEVEL_LIST[index + 1].id;
 };
 
 const render = () => {
@@ -485,7 +403,15 @@ playerDownBtn.addEventListener('click', () => {
 	}
 });
 
-victoryReset.addEventListener('click', resetGame);
+victoryNext.addEventListener('click', () => {
+	const nextId = getNextLevelId();
+	if (nextId === null) {
+		return;
+	}
+	victoryModal.classList.remove('open');
+	victoryModal.setAttribute('aria-hidden', 'true');
+	loadLevel(nextId);
+});
 
 levelSelect.addEventListener('change', () => {
 	const nextId = Number(levelSelect.value);
