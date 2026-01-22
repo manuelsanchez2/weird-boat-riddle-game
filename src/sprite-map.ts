@@ -66,22 +66,22 @@ type SpriteMap = {
 	block2: { h: SpriteId[]; v: SpriteId[] };
 };
 
-const SPRITE_BG = 0;
-const SPRITE_FULL_1 = 1;
-const SPRITE_FULL_2 = [2, 3] as const;
-const SPRITE_FULL_3 = [4, 5, 6] as const;
+export const SPRITE_BG = 0;
+export const SPRITE_FULL_1 = 1;
+export const SPRITE_FULL_2 = [2, 3] as const;
+export const SPRITE_FULL_3 = [4, 5, 6] as const;
 
-const SPRITE_EXIT_DOWN = [7, 14] as const;
-const SPRITE_EXIT_UP = [8, 15] as const;
+export const SPRITE_EXIT_DOWN = [7, 14] as const;
+export const SPRITE_EXIT_UP = [8, 15] as const;
 
-const SPRITE_TRIANGLE = [9, 10, 11, 12] as const;
-const SPRITE_CIRCLE = [16, 17, 18, 19] as const;
+export const SPRITE_TRIANGLE = [9, 10, 11, 12] as const;
+export const SPRITE_CIRCLE = [16, 17, 18, 19] as const;
 
-const SPRITE_PLAYER_UP = [21, 28] as const;
-const SPRITE_PLAYER_DOWN = [22, 29] as const;
+export const SPRITE_PLAYER_UP = [21, 28] as const;
+export const SPRITE_PLAYER_DOWN = [22, 29] as const;
 
-const SPRITE_BLOCK_2_UP = [23, 30] as const;
-const SPRITE_BLOCK_2_DOWN = [24, 31] as const;
+export const SPRITE_BLOCK_2_UP = [23, 30] as const;
+export const SPRITE_BLOCK_2_DOWN = [24, 31] as const;
 
 export const SPRITES: SpriteMap = {
 	tiles: {
