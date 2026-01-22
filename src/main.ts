@@ -19,6 +19,7 @@ if (!levelData) {
 }
 let { level, grid: gridState } = resolveLevelData(levelData);
 let gameWon = false;
+let exitTarget: { row: number; col: number } | null = null;
 
 const gridEl = document.getElementById('grid') as HTMLDivElement | null;
 const leftControls = document.getElementById('row-controls-left') as HTMLDivElement | null;
@@ -78,42 +79,37 @@ const makeSpriteCell = (spriteId: number) => {
 	return cell;
 };
 
-const loadLevel = (levelId: number) => {
-		const nextLevel = RAW_LEVELS[levelId];
-		if (!nextLevel) {
-			return;
-		}
-		currentLevelId = levelId;
-		levelData = nextLevel;
-		const resolved = resolveLevelData(levelData);
-		level = resolved.level;
-		gridState = resolved.grid;
-		gameWon = false;
-		victoryModal.classList.remove('open');
-		victoryModal.setAttribute('aria-hidden', 'true');
-	statusEl.textContent = 'Slide rows to make space, then move the player.';
-	levelSelect.value = String(levelId);
-	render();
-};
-
-const findExitTop = () => {
-	for (let row = 0; row < gridState.length - 1; row += 1) {
-		for (let col = 0; col < gridState[row].length; col += 1) {
-			if (
-				gridState[row][col] === SPRITE_EXIT_DOWN[0] &&
-				gridState[row + 1][col] === SPRITE_EXIT_DOWN[1]
-			) {
+const findExitTop = (grid: number[][]) => {
+	for (let row = 0; row < grid.length - 1; row += 1) {
+		for (let col = 0; col < grid[row].length; col += 1) {
+			if (grid[row][col] === SPRITE_EXIT_DOWN[0] && grid[row + 1][col] === SPRITE_EXIT_DOWN[1]) {
 				return { row, col } as const;
 			}
-			if (
-				gridState[row][col] === SPRITE_EXIT_UP[0] &&
-				gridState[row + 1][col] === SPRITE_EXIT_UP[1]
-			) {
+			if (grid[row][col] === SPRITE_EXIT_UP[0] && grid[row + 1][col] === SPRITE_EXIT_UP[1]) {
 				return { row, col } as const;
 			}
 		}
 	}
 	return null;
+};
+
+const loadLevel = (levelId: number) => {
+	const nextLevel = RAW_LEVELS[levelId];
+	if (!nextLevel) {
+		return;
+	}
+	currentLevelId = levelId;
+	levelData = nextLevel;
+	const resolved = resolveLevelData(levelData);
+	level = resolved.level;
+	gridState = resolved.grid;
+	exitTarget = findExitTop(gridState);
+	gameWon = false;
+	victoryModal.classList.remove('open');
+	victoryModal.setAttribute('aria-hidden', 'true');
+	statusEl.textContent = 'Slide rows to make space, then move the player.';
+	levelSelect.value = String(levelId);
+	render();
 };
 
 const findPlayerTop = () => {
@@ -297,15 +293,14 @@ const updatePlayerButtons = () => {
 };
 
 const checkVictory = () => {
-	const exitTop = findExitTop();
-	if (!exitTop) {
+	if (!exitTarget) {
 		return;
 	}
 	const player = findPlayerTop();
 	if (!player) {
 		return;
 	}
-	if (player.row === exitTop.row && player.col === exitTop.col) {
+	if (player.row === exitTarget.row && player.col === exitTarget.col) {
 		gameWon = true;
 		victoryModal.classList.add('open');
 		victoryModal.setAttribute('aria-hidden', 'false');
