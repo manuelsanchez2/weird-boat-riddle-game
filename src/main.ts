@@ -1,7 +1,7 @@
 import './style.css';
 import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 import {
-	convertSpriteGridToLevel,
+	resolveLevelData,
 	SPRITE_BG,
 	SPRITE_BLOCK_2_DOWN,
 	SPRITE_BLOCK_2_UP,
@@ -13,12 +13,11 @@ import {
 } from './sprite-map';
 
 let currentLevelId = RAW_LEVEL_LIST[0]?.id ?? 1;
-let rawLevel = RAW_LEVELS[currentLevelId];
-if (!rawLevel) {
+let levelData = RAW_LEVELS[currentLevelId];
+if (!levelData) {
 	throw new Error('No levels found in src/data/levels.');
 }
-convertSpriteGridToLevel(rawLevel);
-let gridState = rawLevel.grid.map(row => [...row]);
+let { level, grid: gridState } = resolveLevelData(levelData);
 let gameWon = false;
 
 const gridEl = document.getElementById('grid') as HTMLDivElement | null;
@@ -30,6 +29,7 @@ const statusEl = document.getElementById('status') as HTMLParagraphElement | nul
 const victoryModal = document.getElementById('victory-modal') as HTMLDivElement | null;
 const victoryReset = document.getElementById('victory-reset') as HTMLButtonElement | null;
 const levelSelect = document.getElementById('level-select') as HTMLSelectElement | null;
+const victorySuggestions = document.getElementById('victory-suggestions') as HTMLDivElement | null;
 
 if (
 	!gridEl ||
@@ -40,7 +40,8 @@ if (
 	!statusEl ||
 	!victoryModal ||
 	!victoryReset ||
-	!levelSelect
+	!levelSelect ||
+	!victorySuggestions
 ) {
 	throw new Error('Missing required DOM elements.');
 }
@@ -78,17 +79,18 @@ const makeSpriteCell = (spriteId: number) => {
 };
 
 const loadLevel = (levelId: number) => {
-	const nextLevel = RAW_LEVELS[levelId];
-	if (!nextLevel) {
-		return;
-	}
-	currentLevelId = levelId;
-	rawLevel = nextLevel;
-	convertSpriteGridToLevel(rawLevel);
-	gridState = rawLevel.grid.map(row => [...row]);
-	gameWon = false;
-	victoryModal.classList.remove('open');
-	victoryModal.setAttribute('aria-hidden', 'true');
+		const nextLevel = RAW_LEVELS[levelId];
+		if (!nextLevel) {
+			return;
+		}
+		currentLevelId = levelId;
+		levelData = nextLevel;
+		const resolved = resolveLevelData(levelData);
+		level = resolved.level;
+		gridState = resolved.grid;
+		gameWon = false;
+		victoryModal.classList.remove('open');
+		victoryModal.setAttribute('aria-hidden', 'true');
 	statusEl.textContent = 'Slide rows to make space, then move the player.';
 	levelSelect.value = String(levelId);
 	render();
@@ -100,6 +102,12 @@ const findExitTop = () => {
 			if (
 				gridState[row][col] === SPRITE_EXIT_DOWN[0] &&
 				gridState[row + 1][col] === SPRITE_EXIT_DOWN[1]
+			) {
+				return { row, col } as const;
+			}
+			if (
+				gridState[row][col] === SPRITE_EXIT_UP[0] &&
+				gridState[row + 1][col] === SPRITE_EXIT_UP[1]
 			) {
 				return { row, col } as const;
 			}
@@ -130,7 +138,7 @@ const findPlayerTop = () => {
 
 const renderGrid = () => {
 	gridEl.classList.add('sprite-grid');
-	gridEl.style.gridTemplateColumns = `repeat(${rawLevel.width}, var(--tile-size))`;
+	gridEl.style.gridTemplateColumns = `repeat(${levelData.width}, var(--tile-size))`;
 	gridEl.innerHTML = '';
 	gridState.forEach(row => {
 		row.forEach(spriteId => {
@@ -145,10 +153,10 @@ const rowHasFixedCells = (rowIndex: number) =>
 
 const getLinkedRows = (rowIndex: number) => {
 	const linked = new Set<number>([rowIndex]);
-	for (let col = 0; col < rawLevel.width; col += 1) {
+	for (let col = 0; col < levelData.width; col += 1) {
 		const sprite = gridState[rowIndex][col];
 		if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
-			if (rowIndex + 1 < rawLevel.height) {
+			if (rowIndex + 1 < levelData.height) {
 				linked.add(rowIndex + 1);
 			}
 		}
@@ -158,7 +166,7 @@ const getLinkedRows = (rowIndex: number) => {
 			}
 		}
 		if (sprite === SPRITE_BLOCK_2_UP[0] || sprite === SPRITE_BLOCK_2_DOWN[0]) {
-			if (rowIndex + 1 < rawLevel.height) {
+			if (rowIndex + 1 < levelData.height) {
 				linked.add(rowIndex + 1);
 			}
 		}
@@ -184,7 +192,7 @@ const canShiftRows = (rowsToShift: number[], dir: 'left' | 'right') => {
 };
 
 const canShiftRow = (rowIndex: number, dir: 'left' | 'right') => {
-	const rowsToShift = getLinkedRows(rowIndex);
+		const rowsToShift = getLinkedRows(rowIndex);
 	return canShiftRows(rowsToShift, dir);
 };
 
@@ -236,7 +244,7 @@ const movePlayer = (dir: 'up' | 'down') => {
 const renderRowControls = () => {
 	leftControls.innerHTML = '';
 	rightControls.innerHTML = '';
-	for (let row = 0; row < rawLevel.height; row += 1) {
+	for (let row = 0; row < levelData.height; row += 1) {
 		if (rowHasFixedCells(row)) {
 			const leftSpacer = document.createElement('div');
 			leftSpacer.className = 'row-spacer';
@@ -301,12 +309,34 @@ const checkVictory = () => {
 		gameWon = true;
 		victoryModal.classList.add('open');
 		victoryModal.setAttribute('aria-hidden', 'false');
-		statusEl.textContent = 'Harbor reached!';
+		statusEl.textContent = 'Level completed!';
+		renderSuggestions();
 	}
 };
 
 const resetGame = () => {
 	loadLevel(currentLevelId);
+};
+
+const renderSuggestions = () => {
+	victorySuggestions.innerHTML = '';
+	const otherLevels = RAW_LEVEL_LIST.filter(({ id }) => id !== currentLevelId);
+	if (otherLevels.length === 0) {
+		const empty = document.createElement('span');
+		empty.textContent = 'No other levels available yet.';
+		victorySuggestions.appendChild(empty);
+		return;
+	}
+	otherLevels.slice(0, 3).forEach(({ id }) => {
+		const button = document.createElement('button');
+		button.textContent = `Play Level ${id}`;
+		button.addEventListener('click', () => {
+			victoryModal.classList.remove('open');
+			victoryModal.setAttribute('aria-hidden', 'true');
+			loadLevel(id);
+		});
+		victorySuggestions.appendChild(button);
+	});
 };
 
 const render = () => {

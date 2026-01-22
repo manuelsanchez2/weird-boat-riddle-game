@@ -56,8 +56,20 @@ body {
 }
 
 .modal-card p {
-	margin: 0 0 18px;
-	color: rgba(224, 251, 252, 0.75);
+  margin: 0 0 18px;
+  color: rgba(224, 251, 252, 0.75);
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.suggestions button {
+  padding: 8px 12px;
 }
 
 .scene {

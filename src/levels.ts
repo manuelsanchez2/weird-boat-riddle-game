@@ -1,6 +1,12 @@
-import type { RawLevel } from './sprite-map';
+type LevelData = {
+	width: number;
+	height: number;
+	exit: { col: number; dir: 'up' | 'down' };
+	grid?: number[][];
+	pieces?: unknown[];
+};
 
-type RawModule = { default: RawLevel };
+type RawModule = { default: LevelData };
 
 const modules = import.meta.glob<RawModule>('./data/levels/*.json', { eager: true });
 
@@ -19,4 +25,4 @@ const entries = Object.entries(modules)
 
 export const RAW_LEVEL_LIST = entries.map(([id, level]) => ({ id, level }));
 
-export const RAW_LEVELS: Record<number, RawLevel> = Object.fromEntries(entries);
+export const RAW_LEVELS: Record<number, LevelData> = Object.fromEntries(entries);

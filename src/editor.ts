@@ -1,5 +1,4 @@
 import './editor.css';
-import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 import {
 	SPRITE_BG,
 	SPRITE_BLOCK_2_DOWN,
@@ -14,8 +13,11 @@ import {
 	SPRITE_PLAYER_UP,
 	SPRITE_TRIANGLE,
 	SPRITE_VOID,
+	convertSpriteGridToLevel,
 } from './sprite-map';
+import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 
+type Axis = 'h' | 'v';
 type ToolId =
 	| 'empty'
 	| 'void'
@@ -37,11 +39,12 @@ type Tool = {
 	preview: number | null;
 };
 
-type RawLevel = {
+type LevelExport = {
 	width: number;
 	height: number;
 	exit: { col: number; dir: 'up' | 'down' };
 	grid: number[][];
+	pieces: ReturnType<typeof convertSpriteGridToLevel>['pieces'];
 };
 
 const gridEl = document.getElementById('editor-grid') as HTMLDivElement | null;
@@ -147,9 +150,7 @@ function renderGrid() {
 }
 
 function applyTool(row: number, col: number, tool: ToolId) {
-	if (!markerVariantSelect) {
-		return;
-	}
+	const axis = axisSelect.value as Axis;
 	const variant = Number(markerVariantSelect.value) as 0 | 1 | 2 | 3;
 
 	const safeSet = (r: number, c: number, value: number) => {
@@ -176,20 +177,27 @@ function applyTool(row: number, col: number, tool: ToolId) {
 	}
 	if (tool === 'full2') {
 		const frames = SPRITE_FULL_2;
-
-		safeSet(row, col, frames[0]);
-		safeSet(row + 1, col, frames[1]);
-
+		if (axis === 'h') {
+			safeSet(row, col, frames[0]);
+			safeSet(row, col + 1, frames[1]);
+		} else {
+			safeSet(row, col, frames[0]);
+			safeSet(row + 1, col, frames[1]);
+		}
 		renderGrid();
 		return;
 	}
 	if (tool === 'full3') {
 		const frames = SPRITE_FULL_3;
-
-		safeSet(row, col, frames[0]);
-		safeSet(row + 1, col, frames[1]);
-		safeSet(row + 2, col, frames[2]);
-
+		if (axis === 'h') {
+			safeSet(row, col, frames[0]);
+			safeSet(row, col + 1, frames[1]);
+			safeSet(row, col + 2, frames[2]);
+		} else {
+			safeSet(row, col, frames[0]);
+			safeSet(row + 1, col, frames[1]);
+			safeSet(row + 2, col, frames[2]);
+		}
 		renderGrid();
 		return;
 	}
@@ -262,7 +270,7 @@ function renderPalette() {
 	});
 }
 
-function exportLevel(): RawLevel {
+function exportLevel(): LevelExport {
 	const width = Number(gridWidthInput.value);
 	const height = Number(gridHeightInput.value);
 	let exitCol = 0;
@@ -270,10 +278,7 @@ function exportLevel(): RawLevel {
 
 	for (let row = 0; row < grid.length - 1; row += 1) {
 		for (let col = 0; col < grid[row].length; col += 1) {
-			if (
-				grid[row][col] === SPRITE_EXIT_DOWN[0] &&
-				grid[row + 1][col] === SPRITE_EXIT_DOWN[1]
-			) {
+			if (grid[row][col] === SPRITE_EXIT_DOWN[0] && grid[row + 1][col] === SPRITE_EXIT_DOWN[1]) {
 				exitCol = col;
 				exitDir = 'down';
 				break;
@@ -285,11 +290,20 @@ function exportLevel(): RawLevel {
 			}
 		}
 	}
+
+	const levelFromGrid = convertSpriteGridToLevel({
+		width,
+		height,
+		exit: { col: exitCol, dir: exitDir },
+		grid,
+	});
+
 	return {
 		width,
 		height,
 		exit: { col: exitCol, dir: exitDir },
 		grid: grid.map(row => [...row]),
+		pieces: levelFromGrid.pieces,
 	};
 }
 
@@ -351,7 +365,7 @@ function syncAndGetBlob() {
 
 function importLevel() {
 	try {
-		const parsed = JSON.parse(outputEl.value) as RawLevel;
+		const parsed = JSON.parse(outputEl.value) as LevelExport;
 		if (!Array.isArray(parsed.grid)) {
 			throw new Error('Invalid grid');
 		}
@@ -371,7 +385,7 @@ newBtn.addEventListener('click', () => {
 levelLoadSelect.addEventListener('change', () => {
 	const id = Number(levelLoadSelect.value);
 	const level = RAW_LEVELS[id];
-	if (!level) {
+	if (!level || !level.grid) {
 		return;
 	}
 	gridWidthInput.value = String(level.width);

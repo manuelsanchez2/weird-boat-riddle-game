@@ -52,6 +52,14 @@ export type RawLevel = {
 	grid: SpriteId[][];
 };
 
+export type LevelData = {
+	width: number;
+	height: number;
+	exit: { col: number; dir: 'up' | 'down' };
+	grid?: SpriteId[][];
+	pieces?: Piece[];
+};
+
 type SpriteMap = {
 	tiles: {
 		full1: SpriteId[];
@@ -156,6 +164,29 @@ export const buildSpriteGrid = (level: Level): SpriteId[][] => {
 
 export const getExitSprites = (level: Level): SpriteId[] => {
 	return level.exit.dir === 'down' ? SPRITES.exit.down : SPRITES.exit.up;
+};
+
+export const resolveLevelData = (data: LevelData): { level: Level; grid: SpriteId[][] } => {
+	if (data.pieces && data.pieces.length > 0) {
+		const level: Level = {
+			width: data.width,
+			height: data.height,
+			exit: data.exit,
+			pieces: data.pieces,
+		};
+		const grid = data.grid ? data.grid.map(row => [...row]) : buildSpriteGrid(level);
+		return { level, grid };
+	}
+	if (data.grid) {
+		const level = convertSpriteGridToLevel({
+			width: data.width,
+			height: data.height,
+			exit: data.exit,
+			grid: data.grid,
+		});
+		return { level, grid: data.grid.map(row => [...row]) };
+	}
+	throw new Error('Level data must include grid or pieces.');
 };
 
 const triangleVariantBySprite = new Map<SpriteId, number>(
