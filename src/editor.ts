@@ -1,4 +1,5 @@
 import './editor.css';
+import { RAW_LEVEL_LIST, RAW_LEVELS } from './levels';
 import {
 	SPRITE_BG,
 	SPRITE_BLOCK_2_DOWN,
@@ -47,7 +48,10 @@ const gridEl = document.getElementById('editor-grid') as HTMLDivElement | null;
 const paletteEl = document.getElementById('palette') as HTMLDivElement | null;
 const gridWidthInput = document.getElementById('grid-width') as HTMLInputElement | null;
 const gridHeightInput = document.getElementById('grid-height') as HTMLInputElement | null;
+const axisSelect = document.getElementById('axis') as HTMLSelectElement | null;
 const markerVariantSelect = document.getElementById('marker-variant') as HTMLSelectElement | null;
+const levelLoadSelect = document.getElementById('level-load') as HTMLSelectElement | null;
+const fileNameInput = document.getElementById('file-name') as HTMLInputElement | null;
 const exportBtn = document.getElementById('export-json') as HTMLButtonElement | null;
 const saveBtn = document.getElementById('save-json') as HTMLButtonElement | null;
 const copyBtn = document.getElementById('copy-json') as HTMLButtonElement | null;
@@ -60,7 +64,10 @@ if (
 	!paletteEl ||
 	!gridWidthInput ||
 	!gridHeightInput ||
+	!axisSelect ||
 	!markerVariantSelect ||
+	!levelLoadSelect ||
+	!fileNameInput ||
 	!exportBtn ||
 	!saveBtn ||
 	!copyBtn ||
@@ -304,13 +311,24 @@ function updateGridSize() {
 	syncOutput();
 }
 
+const populateLevelLoad = () => {
+	levelLoadSelect.innerHTML = '';
+	RAW_LEVEL_LIST.forEach(({ id }) => {
+		const option = document.createElement('option');
+		option.value = String(id);
+		option.textContent = `Level ${id}`;
+		levelLoadSelect.appendChild(option);
+	});
+};
+
 async function saveToFile() {
 	const data = syncAndGetBlob();
+	const fileName = fileNameInput.value.trim() || 'level.json';
 	if ('showSaveFilePicker' in window) {
 		const picker = await (
 			window as unknown as { showSaveFilePicker: Function }
 		).showSaveFilePicker({
-			suggestedName: 'level.json',
+			suggestedName: fileName,
 			types: [{ description: 'JSON', accept: { 'application/json': ['.json'] } }],
 		});
 		const writable = await picker.createWritable();
@@ -321,7 +339,7 @@ async function saveToFile() {
 	const url = URL.createObjectURL(data);
 	const link = document.createElement('a');
 	link.href = url;
-	link.download = 'level.json';
+	link.download = fileName;
 	link.click();
 	URL.revokeObjectURL(url);
 }
@@ -350,6 +368,18 @@ newBtn.addEventListener('click', () => {
 	syncOutput();
 });
 
+levelLoadSelect.addEventListener('change', () => {
+	const id = Number(levelLoadSelect.value);
+	const level = RAW_LEVELS[id];
+	if (!level) {
+		return;
+	}
+	gridWidthInput.value = String(level.width);
+	gridHeightInput.value = String(level.height);
+	setGrid(level.grid.map(row => [...row]));
+	syncOutput();
+});
+
 exportBtn.addEventListener('click', syncOutput);
 
 copyBtn.addEventListener('click', async () => {
@@ -369,4 +399,5 @@ saveBtn.addEventListener('click', async () => {
 
 renderPalette();
 renderGrid();
+populateLevelLoad();
 syncOutput();
