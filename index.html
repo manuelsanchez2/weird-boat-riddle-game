@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stormy Seas — Sliding Canal Puzzle</title>
+  </head>
+  <body>
+    <main class="scene">
+      <header class="title-block">
+        <p class="eyebrow">Stormy Seas</p>
+        <h1>Slip the red boat through shifting canals.</h1>
+        <p class="subhead">
+          Slide canal tiles, steer boats along connected waterways, and find the harbor exit at the
+          bottom. Only the red boat can enter side channels or turn in wide junctions.
+        </p>
+      </header>
+
+      <section class="game-shell">
+        <div class="board-wrap">
+          <div id="grid" class="grid" aria-label="Stormy Seas board"></div>
+          <div id="exit" class="exit">Harbor Exit</div>
+        </div>
+
+        <aside class="panel">
+          <div class="panel-card">
+            <h2>Controls</h2>
+            <p class="hint">
+              Click a slider or boat, then use the buttons or arrow keys. Press <span>T</span> to turn
+              the red boat when allowed.
+            </p>
+            <div class="controls">
+              <button data-action="up">Up</button>
+              <div class="middle-row">
+                <button data-action="left">Left</button>
+                <button data-action="down">Down</button>
+                <button data-action="right">Right</button>
+              </div>
+              <button data-action="turn" class="turn">Turn</button>
+            </div>
+          </div>
+
+          <div class="panel-card status">
+            <h2>Status</h2>
+            <p id="status">Select a slider or boat to begin.</p>
+            <button id="reset" class="reset">Reset Puzzle</button>
+          </div>
+
+          <div class="panel-card legend">
+            <h2>Legend</h2>
+            <div class="legend-row">
+              <span class="chip red"></span>
+              <p>Red boat (can turn and use side channels)</p>
+            </div>
+            <div class="legend-row">
+              <span class="chip blue"></span>
+              <p>Blocking boat (fixed orientation)</p>
+            </div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
