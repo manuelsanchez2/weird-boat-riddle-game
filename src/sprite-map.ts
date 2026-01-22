@@ -111,7 +111,7 @@ export const RAW_LEVELS: Record<number, RawLevel> = {
 	1: {
 		width: 9,
 		height: 8,
-		exit: { col: 5, dir: "down" },
+		exit: { col: 4, dir: "down" },
 		grid: [
 			[-1, SPRITE_TRIANGLE[0], SPRITE_PLAYER_DOWN[0], SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1],
 			[-1, -1, SPRITE_PLAYER_DOWN[1], SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_CIRCLE[0], -1],

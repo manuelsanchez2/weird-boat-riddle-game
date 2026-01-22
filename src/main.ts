@@ -2,10 +2,12 @@ import "./style.css";
 import {
 	RAW_LEVELS,
 	SPRITE_BG,
+	SPRITE_BLOCK_2_DOWN,
+	SPRITE_BLOCK_2_UP,
 	SPRITE_PLAYER_DOWN,
 	SPRITE_PLAYER_UP,
-	getExitSprites,
 	convertSpriteGridToLevel,
+	getExitSprites,
 } from "./sprite-map";
 
 const rawLevel = RAW_LEVELS[1];
@@ -82,45 +84,72 @@ const renderExit = () => {
 };
 
 const positionExit = () => {
-	const tileSize = parseFloat(
-		getComputedStyle(document.documentElement).getPropertyValue("--tile-size"),
-	);
+	const rootStyle = getComputedStyle(document.documentElement);
+	const tileSize = parseFloat(rootStyle.getPropertyValue("--tile-size"));
+	const exitOffset = parseFloat(rootStyle.getPropertyValue("--exit-offset-x")) || 0;
 	const gap = parseFloat(getComputedStyle(gridEl).gap) || 0;
-	const left = gridEl.offsetLeft + rawLevel.exit.col * (tileSize + gap);
+	const left = gridEl.offsetLeft + rawLevel.exit.col * (tileSize + gap) + exitOffset;
 	exitEl.style.left = `${left}px`;
 	exitEl.style.top = `${gridEl.offsetTop + gridEl.offsetHeight + 8}px`;
 };
 
+const getLinkedRows = (rowIndex: number) => {
+	const linked = new Set<number>([rowIndex]);
+	for (let col = 0; col < rawLevel.width; col += 1) {
+		const sprite = gridState[rowIndex][col];
+		if (sprite === SPRITE_PLAYER_UP[0] || sprite === SPRITE_PLAYER_DOWN[0]) {
+			if (rowIndex + 1 < rawLevel.height) {
+				linked.add(rowIndex + 1);
+			}
+		}
+		if (sprite === SPRITE_PLAYER_UP[1] || sprite === SPRITE_PLAYER_DOWN[1]) {
+			if (rowIndex - 1 >= 0) {
+				linked.add(rowIndex - 1);
+			}
+		}
+		if (sprite === SPRITE_BLOCK_2_UP[0] || sprite === SPRITE_BLOCK_2_DOWN[0]) {
+			if (rowIndex + 1 < rawLevel.height) {
+				linked.add(rowIndex + 1);
+			}
+		}
+		if (sprite === SPRITE_BLOCK_2_UP[1] || sprite === SPRITE_BLOCK_2_DOWN[1]) {
+			if (rowIndex - 1 >= 0) {
+				linked.add(rowIndex - 1);
+			}
+		}
+	}
+	return Array.from(linked).sort((a, b) => a - b);
+};
+
+const canShiftRows = (rowsToShift: number[], dir: "left" | "right") => {
+	return rowsToShift.every((row) => {
+		if (dir === "left") {
+			return isEmpty(gridState[row][0]);
+		}
+		return isEmpty(gridState[row][gridState[row].length - 1]);
+	});
+};
+
 const canShiftRow = (rowIndex: number, dir: "left" | "right") => {
-	const row = gridState[rowIndex];
-	const hasPlayer = row.some(
-		(sprite) =>
-			sprite === SPRITE_PLAYER_UP[0] ||
-			sprite === SPRITE_PLAYER_UP[1] ||
-			sprite === SPRITE_PLAYER_DOWN[0] ||
-			sprite === SPRITE_PLAYER_DOWN[1],
-	);
-	if (hasPlayer) {
-		return false;
-	}
-	if (dir === "left") {
-		return isEmpty(row[0]);
-	}
-	return isEmpty(row[row.length - 1]);
+	const rowsToShift = getLinkedRows(rowIndex);
+	return canShiftRows(rowsToShift, dir);
 };
 
 const shiftRow = (rowIndex: number, dir: "left" | "right") => {
-	if (!canShiftRow(rowIndex, dir)) {
+	const rowsToShift = getLinkedRows(rowIndex);
+	if (!canShiftRows(rowsToShift, dir)) {
 		return false;
 	}
-	const row = gridState[rowIndex];
-	if (dir === "left") {
-		row.shift();
-		row.push(-1);
-	} else {
-		row.pop();
-		row.unshift(-1);
-	}
+	rowsToShift.forEach((rowIndexToShift) => {
+		const row = gridState[rowIndexToShift];
+		if (dir === "left") {
+			row.shift();
+			row.push(-1);
+		} else {
+			row.pop();
+			row.unshift(-1);
+		}
+	});
 	return true;
 };
 

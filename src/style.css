@@ -9,11 +9,12 @@
 	--side: #90e0ef;
 	--red: #ef476f;
 	--blue: #118ab2;
-	--panel: rgba(15, 23, 42, 0.7);
-	--glow: rgba(255, 183, 3, 0.4);
-	--cell: 56px;
+  --panel: rgba(15, 23, 42, 0.7);
+  --glow: rgba(255, 183, 3, 0.4);
+  --cell: 56px;
   --radius: 18px;
   --tile-size: 48px;
+  --exit-offset-x: -12px;
   font-family: "Trebuchet MS", "Lucida Sans", "Gill Sans", sans-serif;
 }
 
@@ -132,8 +133,6 @@ h1 {
 
 .row-controls {
   display: grid;
-  gap: 6px;
-  padding-top: 4px;
   grid-auto-rows: var(--tile-size);
 }
 
