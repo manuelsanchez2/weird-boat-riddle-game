@@ -14,7 +14,6 @@
   --cell: 56px;
   --radius: 18px;
   --tile-size: 48px;
-  --exit-offset-x: -12px;
   font-family: "Trebuchet MS", "Lucida Sans", "Gill Sans", sans-serif;
 }
 
@@ -129,6 +128,12 @@ h1 {
   background-image: none;
   background-color: rgba(15, 23, 42, 0.4);
   border: 1px solid rgba(50, 74, 95, 0.4);
+}
+
+.sprite-void {
+  background-image: none;
+  background-color: #05070f;
+  border: 1px solid rgba(0, 0, 0, 0.7);
 }
 
 .row-controls {

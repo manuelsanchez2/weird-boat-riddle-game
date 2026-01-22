@@ -66,6 +66,7 @@ type SpriteMap = {
 	block2: { h: SpriteId[]; v: SpriteId[] };
 };
 
+export const SPRITE_VOID = -2;
 export const SPRITE_BG = 0;
 export const SPRITE_FULL_1 = 1;
 export const SPRITE_FULL_2 = [2, 3] as const;
@@ -110,7 +111,7 @@ export const SPRITES: SpriteMap = {
 export const RAW_LEVELS: Record<number, RawLevel> = {
 	1: {
 		width: 9,
-		height: 8,
+		height: 10,
 		exit: { col: 4, dir: "down" },
 		grid: [
 			[-1, SPRITE_TRIANGLE[0], SPRITE_PLAYER_DOWN[0], SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1],
@@ -121,6 +122,8 @@ export const RAW_LEVELS: Record<number, RawLevel> = {
 			[SPRITE_FULL_1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_CIRCLE[2], -1, -1],
 			[SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, SPRITE_FULL_2[0], SPRITE_FULL_2[1], -1, SPRITE_TRIANGLE[2], -1, -1],
 			[-1, -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2], -1, SPRITE_FULL_3[0], SPRITE_FULL_3[1], SPRITE_FULL_3[2]],
+			[SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_EXIT_DOWN[0], SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID],
+			[SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_EXIT_DOWN[1], SPRITE_VOID, SPRITE_VOID, SPRITE_VOID, SPRITE_VOID],
 		],
 	},
 };
@@ -217,7 +220,16 @@ export const convertSpriteGridToLevel = (raw: RawLevel): Level => {
 				continue;
 			}
 			const sprite = raw.grid[row][col];
-			if (sprite === -1 || sprite === SPRITE_BG) {
+			if (sprite === -1 || sprite === SPRITE_BG || sprite === SPRITE_VOID) {
+				continue;
+			}
+			if (
+				sprite === SPRITE_EXIT_UP[0] ||
+				sprite === SPRITE_EXIT_UP[1] ||
+				sprite === SPRITE_EXIT_DOWN[0] ||
+				sprite === SPRITE_EXIT_DOWN[1]
+			) {
+				markVisited(row, col);
 				continue;
 			}
 
