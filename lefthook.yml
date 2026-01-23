@@ -1,0 +1,10 @@
+pre-commit:
+  parallel: true
+  commands:
+    biome:
+      run: npx biome check .
+
+commit-msg:
+  commands:
+    message-length:
+      run: ./scripts/check-commit-msg-length.sh {{.CommitMsgFile}}
